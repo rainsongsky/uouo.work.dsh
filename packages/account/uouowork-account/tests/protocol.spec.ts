@@ -198,6 +198,15 @@ describe('Direct ERP capabilities in the Harness Session', () => {
   })
 })
 
+describe('Direct message capability in the Harness Session', () => {
+  it('maps canonical direct_send and exposes it as a confirmed direct write', () => {
+    expect(normalizeCapabilityId('uouowork.message.direct_send')).toBe('direct.message.send')
+    expect(DIRECT_EXECUTABLE_CAPABILITY_IDS.has('uouowork.message.direct_send')).toBe(true)
+    expect(DIRECT_WRITE_CAPABILITY_IDS.has('uouowork.message.direct_send')).toBe(true)
+    expect(DIRECT_WRITE_CAPABILITY_IDS.has('direct.message.send')).toBe(true)
+  })
+})
+
 describe('Scheduled video meeting capability in the Harness Session', () => {
   it('maps canonical meeting creation and preserves booked schedule fields', () => {
     expect(normalizeCapabilityId('uouowork.meeting.create')).toBe('video.meeting.create')

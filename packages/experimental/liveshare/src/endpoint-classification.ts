@@ -109,6 +109,7 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'account/watchExpiry': 'owner-only', // owner account and sign-in; the served page never reads it
   'uouoworkAccount/cancelLogin': 'owner-only', // owner account and sign-in; the served page never reads it
   'uouoworkAccount/createOfficeSessionHandoff': 'owner-only', // Office session grants are account-control data
+  'uouoworkAccount/getAgentModeRuntime': 'owner-only', // account sign-in reads the tenant runtime; viewer pages never call it
   'uouoworkAccount/getAvatar': 'owner-only', // profile photos belong to the signed-in account
   'uouoworkAccount/getPreferences': 'owner-only', // account preferences belong to the signed-in account
   'uouoworkAccount/getServiceOrigin': 'owner-only', // owner account and sign-in; the served page never reads it

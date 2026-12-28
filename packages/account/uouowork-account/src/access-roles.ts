@@ -29,7 +29,7 @@ const USER_ACCOUNT_ACTIONS = [
   'llm/listProviders', 'llm/listConfigurableProviders', 'llm/discoverModels',
   'web/listProviders',
   'agentPresets/select',
-  'uouoworkAccount/listCapabilities',
+  'uouoworkAccount/listCapabilities', 'uouoworkAccount/getAgentModeRuntime',
   'uouoworkAccount/listHostConnections', 'uouoworkAccount/renameHostConnection',
   'uouoworkAccount/createHostLinkChallenge', 'uouoworkAccount/completeHostLinkChallenge',
   'uouoworkAccount/selectHostConnection', 'uouoworkAccount/unlinkHostConnection',

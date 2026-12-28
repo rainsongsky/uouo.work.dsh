@@ -60,6 +60,7 @@ export const DESKTOP_IPC = {
   uouoworkLogout: 'dsh-desktop:uouowork-logout',
   hostUouoworkLogout: 'dsh-desktop:host-uouowork-logout',
   hostUouoworkOfficeOpen: 'dsh-desktop:host-uouowork-office-open',
+  hostUouoworkOfficePageOpen: 'dsh-desktop:host-uouowork-office-page-open',
   hostNavigation: 'dsh-desktop:host-navigation',
   hostAuthentication: 'dsh-desktop:host-authentication',
   localAgentTargetGet: 'dsh-desktop:local-agent-target-get',
@@ -130,9 +131,10 @@ export interface DshDesktopProductApi {
      */
     openOffice(action?: DesktopUouoOfficeAction): Promise<void>
     /** Open a fixed Uouo Work page in the isolated Office window.
-     * @param page - account menu destination validated by the main process.
+     * @param page - account menu or Agent mode destination validated by the main process.
+     * @param tenantId - optional tenant to select before opening the page.
      */
-    openPage(page: UouoWorkPage): Promise<void>
+    openPage(page: UouoWorkPage, tenantId?: string): Promise<void>
     /** Open a Host-issued PKCE URL in the shared Uouo partition; fall back to the system browser if it cannot load. */
     openAuthorization(authorizeUrl: string, redirectUri: string): Promise<void>
     /** Close the pending Uouo authorization window. */

@@ -54,7 +54,7 @@ class UouoWorkAdapter extends LlmAdapter {
       : await this.account.listModelsForSelection(sessionId)
     return catalog.models.map(model => model.id === catalog.defaultModelId
       ? modelInfo(provider, model, UOUO_TENANT_DEFAULT_MODEL_ID, model.displayName, {
-        text: { en: 'Tenant default', zh: '租户默认' }, tone: 'neutral',
+        text: { en: 'Enterprise default', zh: '企业默认' }, tone: 'neutral',
       })
       : modelInfo(provider, model))
   }

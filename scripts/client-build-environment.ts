@@ -17,7 +17,7 @@ const CLIENT_BUILD_ENV_PREFIX = 'DSH_CLIENT_'
 export const CLIENT_BUILD_PROFILE_SELECTOR = 'DSH_BUILD_CLIENT_PROFILE'
 
 /** Client title used by local Web and Desktop builds when the caller supplies no title. */
-export const DEFAULT_LOCAL_CLIENT_TITLE = 'Agent - Uouo.work'
+export const DEFAULT_LOCAL_CLIENT_TITLE = 'Uouo.work DSH'
 
 /** Public client environment required by official DSH artifacts. */
 const OFFICIAL_CLIENT_BUILD_ENVIRONMENT = {

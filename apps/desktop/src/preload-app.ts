@@ -8,6 +8,7 @@ import {
   DESKTOP_IPC, SCHEME, type DshDesktopProductApi, type DesktopLocalAgentTarget,
   type DesktopUouoOfficeAction, type DesktopUpdatePresentation,
 } from './ipc.ts'
+import type { UouoWorkPage } from '@deepseek-ai/dsh-uouowork-account/types'
 import { markDocumentPlatform, syncWindowFullscreen } from './preload-platform.ts'
 import { syncNativeTheme } from './preload-theme.ts'
 import { installWorkspaceCaption } from './preload-caption.ts'
@@ -38,7 +39,7 @@ function createProductApi(): DshDesktopProductApi {
     },
     uouowork: {
       openOffice: (action?: DesktopUouoOfficeAction) => ipcRenderer.invoke(DESKTOP_IPC.uouoworkOfficeOpen, action) as Promise<void>,
-      openPage: page => ipcRenderer.invoke(DESKTOP_IPC.uouoworkOfficePageOpen, page) as Promise<void>,
+      openPage: (page, tenantId) => ipcRenderer.invoke(DESKTOP_IPC.uouoworkOfficePageOpen, page, tenantId) as Promise<void>,
       openAuthorization: (authorizeUrl: string, redirectUri: string) =>
         ipcRenderer.invoke(DESKTOP_IPC.uouoworkAuthorizationOpen, authorizeUrl, redirectUri) as Promise<void>,
       closeAuthorization: () => ipcRenderer.invoke(DESKTOP_IPC.uouoworkAuthorizationClose) as Promise<void>,
@@ -108,6 +109,8 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
     openAuthentication: (url: string) => ipcRenderer.invoke(DESKTOP_IPC.hostAuthentication, url) as Promise<void>,
     openOffice: (action?: DesktopUouoOfficeAction) =>
       ipcRenderer.invoke(DESKTOP_IPC.hostUouoworkOfficeOpen, action) as Promise<void>,
+    openPage: (page: UouoWorkPage, tenantId?: string) =>
+      ipcRenderer.invoke(DESKTOP_IPC.hostUouoworkOfficePageOpen, page, tenantId) as Promise<void>,
     logout: () => ipcRenderer.invoke(DESKTOP_IPC.hostUouoworkLogout) as Promise<void>,
   })
 }

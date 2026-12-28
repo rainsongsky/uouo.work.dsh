@@ -44,7 +44,7 @@ declare module '@deepseek-ai/cordis' {
 
 interface DesktopUouoBridge {
   openOffice(action?: Exclude<UouoOfficeAction, 'spotlight-embed'>): Promise<string | undefined>
-  openPage(page: UouoWorkPage): Promise<void>
+  openPage(page: UouoWorkPage, tenantId?: string): Promise<void>
   openAuthorization(authorizeUrl: string, redirectUri: string): Promise<void>
   closeAuthorization(): Promise<void>
   logout(): Promise<void>
@@ -63,6 +63,7 @@ interface DesktopHostNavigationBridge {
   open(endpoint: string): Promise<void>
   openAuthentication(url: string): Promise<void>
   openOffice(action?: Exclude<UouoOfficeAction, 'spotlight-embed'>): Promise<void>
+  openPage(page: UouoWorkPage, tenantId?: string): Promise<void>
   logout(): Promise<void>
 }
 
@@ -165,6 +166,13 @@ export function apply(ctx: Context): void {
     if (popup === null) throw new Error('The Host authentication page was blocked by the browser.')
     popup.opener = null
     popup.location.replace(url)
+  }
+  const openNativeAgent = async (tenantId: UouoTenantId): Promise<void> => {
+    if (bridge !== undefined) return bridge.openPage('agent', tenantId)
+    if (hostNavigationBridge !== undefined) return hostNavigationBridge.openPage('agent', tenantId)
+    const origin = await ctx.remote.uouoworkAccount.getServiceOrigin()
+    if (!origin.ok) throw new Error('Uouo Work service origin was unavailable')
+    window.location.assign(buildPlatformPageUrl(origin.value, 'agent', tenantId))
   }
   const requestHostLinkReauthentication = async (tenantId: UouoTenantId): Promise<UouoLoginAttemptId> => {
     const popup = bridge === undefined && hostNavigationBridge === undefined
@@ -329,6 +337,12 @@ export function apply(ctx: Context): void {
       clearWebAgentLaunchTenant()
       publish({ snapshot: result.value, error: null })
       synchronizeSessionList(result.value)
+      const runtime = await ctx.remote.uouoworkAccount.getAgentModeRuntime(tenantId)
+      if (!runtime.ok) throw runtime.error
+      if (runtime.value === 'uouo_work_native') {
+        await openNativeAgent(tenantId)
+        return
+      }
       await initializeDefaultWorkspaceForScope(result.value)
       await initializeTenantModelDefault()
     } catch (error) {
@@ -750,9 +764,14 @@ function themePreferences(snapshot: ThemeSnapshot, syncNotice: AccountMenuPrefer
 /** Build a same-origin Uouo Work link from a closed set of menu destinations. */
 function buildPlatformPageUrl(origin: string, page: UouoWorkPage, tenantId: string, action?: UouoOfficeAction): string {
   const path = action === 'spotlight-embed' ? '/spotlight.html'
-    : page === 'settings' || page === 'profile' ? '/settings/profile'
-      : page === 'admin' ? '/organization-admin/overview' : '/messages'
+    : page === 'agent' ? '/agent'
+      : page === 'settings' || page === 'profile' ? '/settings/profile'
+        : page === 'admin' ? '/organization-admin/overview' : '/messages'
   const url = new URL(path, origin)
+  if (page === 'agent') {
+    if (tenantId !== '') url.searchParams.set('tenant_id', tenantId)
+    return url.href
+  }
   url.searchParams.set('dsh_client', '1')
   url.searchParams.set('dsh_surface', 'web')
   if (tenantId !== '') url.searchParams.set('tenant_id', tenantId)

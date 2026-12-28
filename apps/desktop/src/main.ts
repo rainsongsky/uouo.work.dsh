@@ -90,9 +90,11 @@ import { DesktopTray } from './tray.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
 import { resolveCloudAgentHost, resolveDesktopAgentTarget } from './agent-target.ts'
 
+const UOUO_TENANT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu
+
 /** Accept only account menu destinations understood by the Desktop Office window. */
 function isUouoWorkPage(value: unknown): value is UouoWorkPage {
-  return value === 'messages' || value === 'settings' || value === 'profile' || value === 'admin'
+  return value === 'messages' || value === 'settings' || value === 'profile' || value === 'admin' || value === 'agent'
 }
 
 /** Accept only supported topbar actions before adding one to an Office URL. */
@@ -1025,9 +1027,15 @@ async function main(): Promise<void> {
     assertProductSender(event)
     return { enabled: localAgentMode, activeHostId: localAgentHostBaseline }
   })
-  ipcMain.handle(DESKTOP_IPC.uouoworkOfficePageOpen, (event, page: unknown) => {
+  ipcMain.handle(DESKTOP_IPC.uouoworkOfficePageOpen, async (event, page: unknown, tenantId: unknown) => {
     assertProductSender(event)
     if (!isUouoWorkPage(page)) throw new Error('desktop Uouo page: invalid destination')
+    if (tenantId !== undefined) {
+      if (typeof tenantId !== 'string' || !UOUO_TENANT_ID_PATTERN.test(tenantId) || welcomeBackend === undefined) {
+        throw new Error('desktop Uouo page: invalid tenant')
+      }
+      await welcomeBackend.account.switchTenant(brandString<UouoTenantId>(tenantId))
+    }
     return openOfficeMode(page)
   })
   ipcMain.handle(DESKTOP_IPC.uouoworkAuthorizationOpen, async (event, authorizeUrl: unknown, redirectUri: unknown) => {
@@ -2125,6 +2133,17 @@ async function main(): Promise<void> {
     await assertLinkedHostSender(event)
     if (!isUouoOfficeAction(action)) throw new Error('desktop Uouo action: invalid destination')
     await openOfficeMode('messages', action)
+  })
+  ipcMain.handle(DESKTOP_IPC.hostUouoworkOfficePageOpen, async (event, page: unknown, tenantId: unknown) => {
+    await assertLinkedHostSender(event)
+    if (!isUouoWorkPage(page)) throw new Error('desktop Uouo page: invalid destination')
+    if (tenantId !== undefined) {
+      if (typeof tenantId !== 'string' || !UOUO_TENANT_ID_PATTERN.test(tenantId) || welcomeBackend === undefined) {
+        throw new Error('desktop Uouo page: invalid tenant')
+      }
+      await welcomeBackend.account.switchTenant(brandString<UouoTenantId>(tenantId))
+    }
+    await openOfficeMode(page)
   })
   const startUouoSignIn = async (tenantId?: UouoTenantId, returnToAgentOnClose = false) => {
     if (welcomeBackend === undefined) throw new Error('desktop welcome: backend unavailable')

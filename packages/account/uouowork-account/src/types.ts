@@ -35,8 +35,11 @@ export type UouoLoginAttemptId = Branded<'UouoLoginAttemptId'>
 /** Opaque ID of one account and tenant Host connection. */
 export type UouoHostConnectionId = Branded<'UouoHostConnectionId'>
 
-/** Uouo Work page opened by a menu action in the Harness account card. */
-export type UouoWorkPage = 'messages' | 'settings' | 'profile' | 'admin'
+/** Fixed Uouo Work page target opened by account or Agent mode navigation. */
+export type UouoWorkPage = 'messages' | 'settings' | 'profile' | 'admin' | 'agent'
+
+/** Agent implementation configured for one Uouo Work tenant. */
+export type UouoAgentModeRuntime = 'uouo_work_native' | 'deepseek_harness'
 
 /** Account display preferences supported by both Uouo Work and the Harness menu. */
 export interface UouoAccountPreferences {

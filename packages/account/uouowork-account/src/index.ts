@@ -31,7 +31,7 @@ import { UouoAccountError } from './error.ts'
 import { accountAvatarDomainSpec, avatarDataUrlSchema } from './avatar-storage.ts'
 import { LAST_LOGIN_EMAIL_KEY, loginHintDomainSpec, loginHintEmailSchema } from './login-hint-storage.ts'
 import {
-  authorizationToken, bearerHeaders, capabilityCatalogSchema, capabilityEnvelopeSchema, completionSchema,
+  authorizationToken, bearerHeaders, agentModeRuntimeEnvelopeSchema, capabilityCatalogSchema, capabilityEnvelopeSchema, completionSchema,
   accountPreferencesEnvelopeSchema, accountPreferencesPatchSchema, avatarEnvelopeSchema, completionValue, encodeApiBody, exchangeSchema,
   activeHostEnvelopeSchema, hostConnectionEnvelopeSchema, hostDirectoryEnvelopeSchema, hostLinkChallengeEnvelopeSchema,
   officeSessionHandoffEnvelopeSchema,
@@ -50,7 +50,7 @@ import {
 import type {
   UouoAccountScopeId, UouoAccountSnapshot, UouoAccountUpdate, UouoCapability, UouoCapabilityCatalog, UouoCapabilityResult,
   UouoCompletion, UouoCompletionRequest, UouoLoginAttemptId, UouoLoginRequest, UouoModelCatalog,
-  UouoAccountPreferences, UouoTenant, UouoTenantId, UouoUser, UouoUserId, UouoLogoutResult,
+  UouoAccountPreferences, UouoAgentModeRuntime, UouoTenant, UouoTenantId, UouoUser, UouoUserId, UouoLogoutResult,
   UouoHostConnection, UouoHostConnectionId, UouoHostDirectory, UouoHostLinkChallenge,
   UouoAgentTaskSummary, UouoTaskDomain, UouoSupplyChainDecisionSummary, UouoSupplyChainFacts,
   UouoSupplyChainRecordSummary, UouoSupplyChainTransferProposal, UouoSupplyChainTransferExecution,
@@ -1143,7 +1143,7 @@ export class UouoWorkAccount extends TypertRemoteService {
         throw new UouoAccountError('The current Uouo Work session changed before reauthentication started.', 'UOUO_LOGIN_IN_PROGRESS')
       }
       const redirectUri = this.callbackUri()
-      const browserReturnUrl = purpose === 'browser' ? this.browserReturnUrl(redirectUri) : undefined
+      const browserReturnUrl = purpose === 'browser' ? this.browserReturnUrl(redirectUri, tenantId) : undefined
       const state = randomBytes(32).toString('base64url')
       const verifier = randomBytes(32).toString('base64url')
       const challenge = createHash('sha256').update(verifier).digest('base64url')
@@ -1212,6 +1212,29 @@ export class UouoWorkAccount extends TypertRemoteService {
     const catalog = await this.fetchCapabilities(session.token, tenantId, this.lifetime.signal)
     if (this.session !== session) throw this.signedOutError()
     return catalog
+  }
+
+  /** Read the Agent implementation configured for the active Uouo Work tenant.
+   * @param tenantId - active tenant from the signed-in account snapshot.
+   * @returns the native Uouo Work Agent or the DeepSeek Harness Agent runtime.
+   * @throws when the tenant is not active, the account changes, or Uouo Work cannot return a valid setting.
+   */
+  @Remote
+  async getAgentModeRuntime(tenantId: UouoTenantId): Promise<UouoAgentModeRuntime> {
+    const session = this.requireSession()
+    this.requireHostTenant(tenantId)
+    if (this.activeTenantId !== tenantId) {
+      throw new UouoAccountError('The active tenant changed. Read the Agent setting for the current tenant.', 'UOUO_TENANT_UNAVAILABLE')
+    }
+    const response = await this.requestJson(
+      `/api/tenants/${encodeURIComponent(tenantId)}/ai-service-center/agent-mode-runtime`,
+      { method: 'GET', headers: bearerHeaders(session.token), signal: AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(this.requestTimeout)]) },
+      agentModeRuntimeEnvelopeSchema,
+    )
+    if (this.session !== session || this.activeTenantId !== tenantId) {
+      throw new UouoAccountError('The active tenant changed while its Agent setting was loading.', 'UOUO_TENANT_UNAVAILABLE')
+    }
+    return response.data.runtime
   }
 
   /**
@@ -2360,8 +2383,24 @@ export class UouoWorkAccount extends TypertRemoteService {
     try { origin = new URL(this.callbackBaseUrl ?? this.ctx.webServer.getOrigin()).origin } catch { origin = undefined }
     if (returnUrl === undefined && origin !== undefined) returnUrl = `${origin}/`
     const browserFlow = attempt === undefined || attempt.browserReturnUrl !== undefined
-    const retryUrl = allowRetry && browserFlow && origin !== undefined
-      ? `${origin}${BROWSER_LOGIN_PATH}?dsh_client=1&dsh_surface=web` : undefined
+    let browserTenantId: string | undefined
+    try {
+      const requestedTenantId = attempt?.browserReturnUrl === undefined
+        ? null : new URL(attempt.browserReturnUrl).searchParams.get('tenant_id')
+      if (requestedTenantId !== null && requestedTenantId !== undefined && WEB_AGENT_TENANT_PATTERN.test(requestedTenantId)) {
+        browserTenantId = requestedTenantId
+      }
+    } catch {
+      browserTenantId = undefined
+    }
+    let retryUrl: string | undefined
+    if (allowRetry && browserFlow && origin !== undefined) {
+      const retry = new URL(BROWSER_LOGIN_PATH, origin)
+      retry.searchParams.set('dsh_client', '1')
+      retry.searchParams.set('dsh_surface', 'web')
+      if (browserTenantId !== undefined) retry.searchParams.set('tenant_id', browserTenantId)
+      retryUrl = retry.href
+    }
     return {
       ...(returnUrl === undefined ? {} : { returnUrl }),
       ...(retryUrl === undefined ? {} : { retryUrl }),
@@ -2878,10 +2917,11 @@ export class UouoWorkAccount extends TypertRemoteService {
     return new URL(CALLBACK_PATH.slice(1), origin).href
   }
 
-  private browserReturnUrl(redirectUri: string): string {
+  private browserReturnUrl(redirectUri: string, tenantId?: UouoTenantId): string {
     const url = new URL(callbackReturnUrl(redirectUri))
     url.searchParams.set('dsh_client', '1')
     url.searchParams.set('dsh_surface', 'web')
+    if (tenantId !== undefined) url.searchParams.set('tenant_id', tenantId)
     return url.href
   }
 

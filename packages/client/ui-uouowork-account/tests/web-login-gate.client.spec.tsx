@@ -67,13 +67,13 @@ it('shows a neutral blocking status while loading, then asks only confirmed sign
   try {
     expect(view.container.querySelector('[role="dialog"][aria-label="正在加载账号…"]')).not.toBeNull()
     expect(view.container.querySelector('[role="status"][aria-label="正在加载账号…"]')).not.toBeNull()
-    expect(view.container.querySelector('[role="dialog"][aria-label="登录 uouo.work"]')).toBeNull()
+    expect(view.container.querySelector('[role="dialog"][aria-label="登录 Uouo.work"]')).toBeNull()
 
     await view.rerender(accountState({
       snapshot: { status: 'signed-out', user: null, tenants: [], activeTenantId: null, attempt: null },
       loading: false,
     }))
-    expect(view.container.querySelector('[role="dialog"][aria-label="登录 uouo.work"]')).not.toBeNull()
+    expect(view.container.querySelector('[role="dialog"][aria-label="登录 Uouo.work"]')).not.toBeNull()
 
     await view.rerender(accountState({
       snapshot: {
@@ -100,7 +100,7 @@ it('silently re-authorizes Web Agent sessions instead of flashing a sign-in dial
   }), { autoRecover: true, requestLogin })
   try {
     expect(requestLogin).toHaveBeenCalledTimes(1)
-    expect(view.container.querySelector('[role="dialog"][aria-label="登录 uouo.work"]')).toBeNull()
+    expect(view.container.querySelector('[role="dialog"][aria-label="登录 Uouo.work"]')).toBeNull()
     expect(view.container.querySelector('[role="status"]')).not.toBeNull()
   } finally {
     await view.unmount()
@@ -117,7 +117,7 @@ it('falls back to the sign-in dialog once silent re-authorization fails', async 
   }), { autoRecover: true, requestLogin })
   try {
     expect(requestLogin).toHaveBeenCalledTimes(1)
-    expect(view.container.querySelector('[role="dialog"][aria-label="登录 uouo.work"]')).not.toBeNull()
+    expect(view.container.querySelector('[role="dialog"][aria-label="登录 Uouo.work"]')).not.toBeNull()
   } finally {
     await view.unmount()
     window.sessionStorage.clear()

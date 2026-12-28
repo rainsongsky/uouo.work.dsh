@@ -576,6 +576,7 @@ const officePagePaths: Record<UouoWorkPage, string> = {
   settings: '/settings/profile',
   profile: '/settings/profile',
   admin: '/organization-admin/overview',
+  agent: '/agent',
 }
 
 /** Build the trusted Office URL for one allowlisted menu page. */

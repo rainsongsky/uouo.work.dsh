@@ -7,7 +7,7 @@ import { isLoopbackHost } from '@deepseek-ai/dsh-host-webserver'
 import { z } from 'zod'
 import { avatarDataUrlSchema } from './avatar-storage.ts'
 import { UouoAccountError } from './error.ts'
-import type { UouoAccountPreferences, UouoCapabilityResult, UouoCompletion, UouoDirectWriteCapabilityId, UouoHostConnection, UouoHostDirectory, UouoHostLinkChallenge, UouoJsonValue } from './types.ts'
+import type { UouoAccountPreferences, UouoAgentModeRuntime, UouoCapabilityResult, UouoCompletion, UouoDirectWriteCapabilityId, UouoHostConnection, UouoHostDirectory, UouoHostLinkChallenge, UouoJsonValue } from './types.ts'
 
 const jsonValueSchema: z.ZodType<UouoJsonValue> = z.lazy(() => z.union([
   z.string(), z.number(), z.boolean(), z.null(), z.array(jsonValueSchema), z.record(z.string(), jsonValueSchema),
@@ -57,6 +57,12 @@ export const accountPreferencesSchema: z.ZodType<UouoAccountPreferences> = z.obj
 export const accountPreferencesEnvelopeSchema = z.object({
   success: z.literal(true), data: accountPreferencesSchema,
 })
+
+/** Validate the Agent runtime selected by one Uouo Work tenant. */
+export const agentModeRuntimeEnvelopeSchema: z.ZodType<{ success: true; data: { runtime: UouoAgentModeRuntime } }> = z.object({
+  success: z.literal(true),
+  data: z.object({ runtime: z.enum(['uouo_work_native', 'deepseek_harness']) }).strict(),
+}).strict()
 
 /** Validate a nonempty preference patch before sending it to Uouo Work. */
 export const accountPreferencesPatchSchema = accountPreferencesSchema.refine(value => Object.keys(value).length > 0)
@@ -578,6 +584,7 @@ export const LEGACY_CAPABILITY_ID_BY_CANONICAL: Readonly<Record<string, string>>
   'uouowork.message.unread_list': 'room.unread.list',
   'uouowork.message.group_filter': 'room.group.filter',
   'uouowork.message.broadcast': 'room.message.broadcast',
+  'uouowork.message.direct_send': 'direct.message.send',
   'uouowork.message.edit': 'room.message.edit',
   'uouowork.message.redact': 'room.message.redact',
   'uouowork.message.search': 'room.messages.search',
@@ -693,7 +700,7 @@ export const DIRECT_WRITE_CAPABILITY_IDS: ReadonlySet<string> = withCanonicalCap
   'activity.create', 'calendar.meeting.create', 'inventory.delivery.create',
   'group.public.join', 'video.meeting.create', 'group.create', 'group.members.invite',
   'group.update', 'group.members.remove', 'group.leave', 'group.dissolve',
-  'room.message.send', 'room.message.broadcast', 'room.message.edit', 'room.message.redact',
+  'direct.message.send', 'room.message.send', 'room.message.broadcast', 'room.message.edit', 'room.message.redact',
   'procurement.rfq.create', 'procurement.rfq.quote.ingest', 'workflow.attach', 'workflow.start',
   'quote.odoo.sync', 'quote.order.confirm',
   ...DIRECT_HARNESS_CONFIRMATION_CAPABILITY_IDS,

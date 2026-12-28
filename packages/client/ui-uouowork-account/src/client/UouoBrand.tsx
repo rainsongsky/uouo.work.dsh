@@ -36,7 +36,7 @@ export function UouoSidebarBrandMark({ size }: UouoSidebarBrandMarkProps) {
 }
 
 /**
- * Render the uouo.work Agent wordmark in the sidebar.
+ * Render the Uouo.work DSH wordmark in the sidebar.
  * @param props - localized account labels.
  * @returns the product wordmark.
  */
@@ -47,7 +47,7 @@ export function UouoBrandName({ t }: PropsLocale<'uouowork.account'> & SidebarBr
 type UouoHeroTitleProps = HeroBrandTitleOwnerProps & PropsLocale<'uouowork.account'>
 
 /**
- * Render uouo.work Agent for the default blank home and preserve embedding headlines.
+ * Render Uouo.work DSH for the default blank home and preserve embedding headlines.
  * @param props - blank-home headline and localized account labels.
  * @returns the hero title.
  */
