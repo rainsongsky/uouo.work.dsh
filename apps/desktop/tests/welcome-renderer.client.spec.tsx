@@ -86,7 +86,7 @@ describe('desktop welcome presentation', () => {
     expect(screen.getByRole('button', { name: /Cloud|云端/u })).toBeTruthy()
   })
 
-  it('keeps local Desktop available while signed out and starts Uouo Work sign-in on request', async () => {
+  it('keeps local Desktop available while signed out and starts Uouo.work sign-in on request', async () => {
     const view = mount('en')
     expect(await screen.findByRole('heading', { name: 'Choose where Agent runs' })).toBeTruthy()
     expect(view.api.getHostDirectory).not.toHaveBeenCalled()
@@ -96,7 +96,7 @@ describe('desktop welcome presentation', () => {
     expect(view.document.querySelector<HTMLElement>('#auth-page')!.hidden).toBe(false)
   })
 
-  it('starts Uouo Work sign-in from the cloud and local targets while signed out', async () => {
+  it('starts Uouo.work sign-in from the cloud and local targets while signed out', async () => {
     const view = mount('en')
     fireEvent.click(screen.getByRole('button', { name: /Cloud/u }))
     await waitFor(() => expect(view.api.openCloudAgent).toHaveBeenCalledOnce())
@@ -148,7 +148,7 @@ describe('desktop welcome presentation', () => {
     expect(screen.queryByRole('button', { name: /Cloud runtime.*Selected/u })).toBeNull()
   })
 
-  it('shows local and linked Agent targets after Uouo Work sign-in completes', async () => {
+  it('shows local and linked Agent targets after Uouo.work sign-in completes', async () => {
     const tenantId = brandString<UouoTenantId>('tenant-after-login')
     const cloudId = brandString<UouoHostConnectionId>('cloud-after-login')
     const desktopId = brandString<UouoHostConnectionId>('desktop-after-login')

@@ -1,15 +1,15 @@
 ---
 kind: upgrade-guide
-description: "Uouo Work Harness API 新增经认证的草稿 Task 交接和仅限所有者的状态读取。"
+description: "Uouo.work Harness API 新增经认证的草稿 Task 交接和仅限所有者的状态读取。"
 ---
 
-# Uouo Work Harness Task 交接 API
+# Uouo.work Harness Task 交接 API
 
 [English](guide.md) | 中文
 
 ## 变更
 
-Uouo Work Harness API 现在支持经认证的草稿 Task 创建和仅限所有者的状态读取。现有客户端无需修改；启用该 Connector 的部署需要运行包含对应 API 和 Agent Task 仓储的 Uouo.Work 服务端。
+Uouo.work Harness API 现在支持经认证的草稿 Task 创建和仅限所有者的状态读取。现有客户端无需修改；启用该 Connector 的部署需要运行包含对应 API 和 Agent Task 仓储的 Uouo.Work 服务端。
 
 ## 迁移
 

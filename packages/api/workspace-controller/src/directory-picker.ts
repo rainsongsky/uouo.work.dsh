@@ -92,10 +92,10 @@ export class DirectoryPickerController extends TypertRemoteService {
   /**
    * List one directory level for a Remote caller's in-app browser.
    * @param path - absolute directory to list; absent selects the Host home for the owner or the active tenant root
-   *   for a verified Uouo Work user.
+   *   for a verified Uouo.work user.
    * @param signal - caller lifetime; abort stops the backend's scan instead of
    *   letting it outlive a disconnected caller.
-   * @returns the level's listing; a verified Uouo Work user's ancestry starts at that account's active tenant root.
+   * @returns the level's listing; a verified Uouo.work user's ancestry starts at that account's active tenant root.
    */
   @Remote('list')
   async list(path: string | undefined, signal: AbortSignal): Promise<DirectoryListing> {
@@ -117,9 +117,9 @@ export class DirectoryPickerController extends TypertRemoteService {
 
   /**
    * Create one child directory for a Remote caller's in-app browser.
-   * @param path - absolute existing parent directory; a verified Uouo Work user must name a directory below their active tenant root.
+   * @param path - absolute existing parent directory; a verified Uouo.work user must name a directory below their active tenant root.
    * @param name - single non-blank path segment.
-   * @returns the created directory's absolute path, below the active tenant root for a verified Uouo Work user.
+   * @returns the created directory's absolute path, below the active tenant root for a verified Uouo.work user.
    */
   @Remote('createDirectory')
   async createDirectory(path: string, name: string): Promise<string> {

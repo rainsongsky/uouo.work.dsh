@@ -203,7 +203,7 @@ export interface DesktopHostProcessOptions {
   readonly bindAddress?: string | undefined
   /** Listener port; the ready URL is restricted to this exact port when supplied. */
   readonly port?: number | undefined
-  /** Loopback-only HTTP port reserved for Uouo Work OAuth callbacks. */
+  /** Loopback-only HTTP port reserved for Uouo.work OAuth callbacks. */
   readonly callbackPort?: number | undefined
   /** PEM server certificate chain for an HTTPS Host. Must be paired with `tlsKey`. */
   readonly tlsCert?: string | undefined

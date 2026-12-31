@@ -10,13 +10,14 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {
   ModelCatalog,
   ModelCatalogRequest,
+  ModelCatalogSelection,
   ModelReasoning,
 } from './types.ts'
 
 /**
  * Build the browser model catalog, using a Session only for tenant-bound routes.
  * @param ctx - Host context carrying the live LLM registry.
- * @param defaultSelection - deployment default used before a Session selects a model.
+ * @param defaultSelection - deployment fallback when no Session provider default applies.
  * @param request - optional Session identity for tenant-bound provider catalogs.
  * @returns successful non-empty provider groups and isolated provider failures.
  */
@@ -29,6 +30,9 @@ async function buildModelCatalog(
   const catalog = await Promise.all(providers.map(async (provider) => {
     try {
       const models = await ctx.llm.listModels(provider.id, request.sessionId)
+      const defaultModel = request.sessionId === undefined
+        ? undefined
+        : models.find(model => model.isDefault === true)
       const entries = await Promise.all(models.map(async (model) => {
         const resolved = await ctx.llm.resolveModelInfo(provider.id, model.id, undefined, request.sessionId)
         let reasoning: ModelReasoning | undefined
@@ -54,6 +58,9 @@ async function buildModelCatalog(
       }))
       return {
         kind: 'group' as const,
+        ...(defaultModel === undefined ? {} : {
+          sessionDefault: { provider: provider.id, model: defaultModel.id } satisfies ModelCatalogSelection,
+        }),
         group: { id: provider.id, name: provider.name, models: entries },
       }
     } catch (error) {
@@ -69,8 +76,13 @@ async function buildModelCatalog(
   }))
   const groups = catalog.flatMap(item => item.kind === 'group' ? [item.group] : [])
     .filter(group => group.models.length > 0)
+  const sessionDefault = request.sessionId === undefined
+    ? undefined
+    : catalog.flatMap(item => item.kind === 'group' && item.sessionDefault !== undefined
+      ? [item.sessionDefault]
+      : [])[0]
   return {
-    default: { ...defaultSelection },
+    default: { ...(sessionDefault ?? defaultSelection) },
     routableProviders: groups.map(group => group.id),
     groups,
     failures: catalog.flatMap(item => item.kind === 'failure' ? [item.failure] : []),
@@ -150,7 +162,7 @@ export class ModelController extends TypertRemoteService {
 
   /**
    * Describe currently routable models for a global or Session-bound selector.
-   * @param request - optional Session whose immutable tenant supplies Uouo Work models.
+   * @param request - optional Session whose immutable tenant supplies Uouo.work models.
    * @returns provider-grouped models, the deployment default, and isolated provider failures.
    */
   @Remote({ resources: { session: request => request?.sessionId } })

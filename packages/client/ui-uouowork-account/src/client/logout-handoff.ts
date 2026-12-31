@@ -1,7 +1,7 @@
-/** Build the Uouo Work URL that runs its own Matrix and local-session logout.
- * @param origin - validated Uouo Work origin.
+/** Build the Uouo.work URL that runs its own Matrix and local-session logout.
+ * @param origin - validated Uouo.work origin.
  * @param email - current account email to prefill after sign-out.
- * @returns Uouo Work login URL carrying the logout handoff.
+ * @returns Uouo.work login URL carrying the logout handoff.
  */
 export function buildPlatformLogoutUrl(origin: string, email?: string): string {
   const url = new URL('/login', origin)
@@ -15,7 +15,7 @@ export function buildPlatformLogoutUrl(origin: string, email?: string): string {
 
 /** A Desktop sign-out operation exposed to a product document. */
 export interface DesktopUouoLogoutBridge {
-  /** Revoke the Desktop account session and show the embedded Uouo Work login page. */
+  /** Revoke the Desktop account session and show the embedded Uouo.work login page. */
   logout(): Promise<void>
 }
 

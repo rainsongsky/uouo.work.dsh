@@ -19,7 +19,7 @@
     personaPrefix: >-
       You are a coding agent powered by the {{model}} model.
 
-# Uouo Work's Web OAuth return address follows the canonical browser URL so a
+# Uouo.work's Web OAuth return address follows the canonical browser URL so a
 # prefix-stripping HTTPS proxy can deliver the callback back to this Host.
 # Desktop uses a loopback-only HTTP callback listener so native sign-in returns
 # to the Host that owns its PKCE attempt without exposing the callback on LAN.

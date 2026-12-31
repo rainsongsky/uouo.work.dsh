@@ -37,7 +37,7 @@ function requestJson(account: UouoWorkAccount, path: string, init: RequestInit):
   return method.call(account, path, init, schema)
 }
 
-describe('Uouo Work 401 confirmation', () => {
+describe('Uouo.work 401 confirmation', () => {
   it('does not clear the grant when a single path returns 401 but the session probe still succeeds', async () => {
     const { account, expireSession } = accountClient()
     const calls = installFetch(path => path.endsWith('/api/v1/harness/avatar') ? 200 : 401)

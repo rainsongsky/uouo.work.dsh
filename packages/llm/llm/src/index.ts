@@ -762,6 +762,7 @@ export class LlmRuntime extends TypertRemoteService {
         provider: model.provider,
         id: model.id,
         name: model.name,
+        ...model.isDefault === true ? { isDefault: true } : {},
         ...model.description === undefined ? {} : { description: model.description },
         ...inputModalities === undefined ? {} : { inputModalities },
         ...model.requiresExplicitSelection === true ? { requiresExplicitSelection: true } : {},

@@ -275,7 +275,7 @@ it('queries handlers only after file authorization and forwards explicit applica
   expect(applications).toHaveBeenCalledOnce()
 })
 
-it('admits Uouo Work accounts to read-only metadata and changes, keeping native opening owner-only', async () => {
+it('admits Uouo.work accounts to read-only metadata and changes, keeping native opening owner-only', async () => {
   const { ctx, handler, opener } = await fixture()
   const decide = vi.fn(() => ({ kind: 'allow' }))
   ctx.provide('remoteAccess', { decide } as never)

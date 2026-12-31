@@ -29,16 +29,16 @@ type WorkspaceOwnerTenantId = Branded<'WorkspaceOwnerTenantId'>
 ```ts type-equiv
 /** Trusted account and tenant identity for one user-owned Workspace. */
 interface WorkspaceOwner {
-  /** Account user identifier issued by the selected Uouo Work deployment. */
+  /** Account user identifier issued by the selected Uouo.work deployment. */
   readonly userId: WorkspaceOwnerId
   /** Tenant selected for this user at the time of the Workspace operation. */
   readonly tenantId: WorkspaceOwnerTenantId
-  /** Canonical Uouo Work service origin that issued the account identity. */
+  /** Canonical Uouo.work service origin that issued the account identity. */
   readonly origin: string
 }
 ```
 
-`WorkspaceId`, `WorkspaceOwnerId`, and `WorkspaceOwnerTenantId` are [branded ids](core.md#branded-ids). A user-owned Workspace records its account, Uouo Work origin, and active tenant together. Path identity is separate: `realpathNormalize` (`fs.realpath`; trailing slashes, `..`, and symlinks resolved) is the one uniqueness canon — workspace paths are stored canonicalized, uniqueness is string equality of canonical paths (a symlink to an owned directory collides), and attach-time session cwd checks go through the same canon.
+`WorkspaceId`, `WorkspaceOwnerId`, and `WorkspaceOwnerTenantId` are [branded ids](core.md#branded-ids). A user-owned Workspace records its account, Uouo.work origin, and active tenant together. Path identity is separate: `realpathNormalize` (`fs.realpath`; trailing slashes, `..`, and symlinks resolved) is the one uniqueness canon — workspace paths are stored canonicalized, uniqueness is string equality of canonical paths (a symlink to an owned directory collides), and attach-time session cwd checks go through the same canon.
 
 ## The workspace entity
 
@@ -56,13 +56,13 @@ interface Workspace {
   /** Stable record id (generated uuid). */
   readonly id: WorkspaceId
 
-  /** Verified Uouo Work user who created this registration; absent on owner-created and legacy records. */
+  /** Verified Uouo.work user who created this registration; absent on owner-created and legacy records. */
   readonly ownerUserId?: WorkspaceOwnerId | undefined
 
   /** Tenant selected by the verified user who created this registration; absent on Host-owned or tenantless legacy records. */
   readonly ownerTenantId?: WorkspaceOwnerTenantId | undefined
 
-  /** Uouo Work origin that issued the user identity; absent on Host-owned or tenantless legacy records. */
+  /** Uouo.work origin that issued the user identity; absent on Host-owned or tenantless legacy records. */
   readonly ownerOrigin?: string | undefined
 
   /**
@@ -293,18 +293,19 @@ Host service backing the generated `ctx.remote.directoryPicker` namespace. The s
 
 /**
  * List one directory level for a Remote caller's in-app browser.
- * @param path - absolute directory to list; absent selects the Host home for the owner or the active tenant root for a verified Uouo Work user.
+ * @param path - absolute directory to list; absent selects the Host home for the owner or the active tenant root
+ *   for a verified Uouo.work user.
  * @param signal - caller lifetime; abort stops the backend's scan instead of
  *   letting it outlive a disconnected caller.
- * @returns the level's listing; a verified Uouo Work user's ancestry starts at that account's active tenant root.
+ * @returns the level's listing; a verified Uouo.work user's ancestry starts at that account's active tenant root.
  */
 @Remote('list') async list(path: string | undefined, signal: AbortSignal): Promise<DirectoryListing>
 
 /**
  * Create one child directory for a Remote caller's in-app browser.
- * @param path - absolute existing parent directory; a verified Uouo Work user must name a directory below their active tenant root.
+ * @param path - absolute existing parent directory; a verified Uouo.work user must name a directory below their active tenant root.
  * @param name - single non-blank path segment.
- * @returns the created directory's absolute path, below the active tenant root for a verified Uouo Work user.
+ * @returns the created directory's absolute path, below the active tenant root for a verified Uouo.work user.
  */
 @Remote('createDirectory') async createDirectory(path: string, name: string): Promise<string>
 ```

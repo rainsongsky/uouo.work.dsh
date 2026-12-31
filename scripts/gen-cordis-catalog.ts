@@ -357,6 +357,7 @@ export const EVENT_WALK_EXEMPTIONS: Record<string, string> = {
  * appear on more than one page.
  */
 export const LINK_MAP: Readonly<Record<string, string>> = {
+  ContributionOrigin: 'scope.md',
   UouoSupplyChainDecisionSummary: '../../packages/account/uouowork-account/README.md#supply-chain-result-types',
   UouoSupplyChainExecutionReceipt: '../../packages/account/uouowork-account/README.md#supply-chain-result-types',
   UouoSupplyChainFacts: '../../packages/account/uouowork-account/README.md#supply-chain-result-types',
@@ -1292,6 +1293,7 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   UouoCapabilityResult: 'account.md',
   UouoCompletion: 'account.md',
   UouoCompletionRequest: 'account.md',
+  UouoAgentModeRuntime: 'account.md',
   UouoExternalContactRecord: 'account.md',
   UouoExternalProductRecord: 'account.md',
   UouoHostConnection: '../../packages/account/uouowork-account/README.md#host-connection-types',
@@ -1306,6 +1308,7 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   UouoLogoutResult: 'account.md',
   UouoModel: 'account.md',
   UouoModelCatalog: 'account.md',
+  UouoOfficeSessionHandoff: 'account.md',
   UouoPluginDependency: 'account.md',
   UouoPluginMetadata: 'account.md',
   UouoProductSearchRecord: 'account.md',

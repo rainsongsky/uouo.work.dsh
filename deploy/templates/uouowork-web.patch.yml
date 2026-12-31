@@ -1,5 +1,5 @@
 # Copy this file to $DSH_HOME/uouowork-web.patch.yml for a deployment.
-# Replace the example with the public HTTPS root that hosts Uouo Work.
+# Replace the example with the public HTTPS root that hosts Uouo.work.
 # Local builds default to the Uouo.work DSH client title.
 # Set DSH_CLIENT_TITLE only when a deployment needs a different client title.
 # Start the Web profile with: dsh --profile web --patch "$DSH_HOME/uouowork-web.patch.yml"

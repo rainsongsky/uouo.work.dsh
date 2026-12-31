@@ -44,7 +44,7 @@ dsh --profile web --no-open --port 8080
 
 登录页将令牌输入与配对申请分成独立卡片。可粘贴登录链接或其中的令牌；登录链接可在已登录设备的设置 → 远程连接中复制。只有登录链接或令牌格式正确时“继续”才可用；不可用时激活按钮会显示校验提示。编辑输入内容会关闭提示，只有再次尝试提交时才重新显示。令牌被拒绝时显示占满内容宽度的错误横幅，与配对失败横幅一致。申请访问前即可看到配对操作说明。其他浏览器可以从此页申请访问。在已登录浏览器的**设置 → 远程连接**中核对显示码并批准后，申请浏览器会自动进入应用。[浏览器配对](../../client/remote-connection/README.zh.md)说明审批规则与申请限制。
 
-从账号菜单登录 Uouo Work 后，可使用当前租户 AI 服务中心中的模型。Web profile 默认使用 `uouowork` / `__tenant_default__`；模型请求留在 Host 内，并由 Uouo Work 代理。**设置 → 模型**仍可使用 DeepSeek API Key 和用户配置的第三方服务商。
+从账号菜单登录 Uouo.work 后，可使用当前租户 AI 服务中心中的模型。Web profile 默认使用 `uouowork` / `__tenant_default__`；模型请求留在 Host 内，并由 Uouo.work 代理。**设置 → 模型**仍可使用 DeepSeek API Key 和用户配置的第三方服务商。
 
 已保存的模型选择覆盖组合默认值。设置卡接受兼容 Messages 的 API 地址与凭据引用。
 
@@ -56,9 +56,9 @@ dsh --profile web --no-open --port 8080
 
 `--host` 与 `--port` 配置监听器；`--tls-cert` 与 `--tls-key` 让它直接提供 HTTPS；`--public-url` 指定 GUI 在剥离前缀的代理之后对外公告的公开 HTTP(S) 根，`--trusted-host` 则添加更多被接受的 authority。这些都在[监听、信任与公开部署](#public-deployments)中说明，而这些 flag 设置的 `tls` 字段记录在[载体的配置](../../../docs/subsystems/web-server.zh.md#config)中：
 
-Uouo Work 登录时，Web Host 从此公告根生成回调地址。公开部署必须在 Uouo Work 的 `HARNESS_WEB_REDIRECT_URIS` 设置中精确登记完整 HTTPS 回调 URI，包括路径前缀。Desktop 将回调地址设为自身 Host 监听器的准确 origin，使原生登录窗口返回到持有该 PKCE 登录尝试的 Host。每个浏览器都可以登录自己的 Uouo Work 账号；Host 按已验证用户身份分别保存账号凭据、租户选择、模型目录、Session 与 Workspace。Host owner 账号与浏览器用户账号保持分开。
+Uouo.work 登录时，Web Host 从此公告根生成回调地址。公开部署必须在 Uouo.work 的 `HARNESS_WEB_REDIRECT_URIS` 设置中精确登记完整 HTTPS 回调 URI，包括路径前缀。Desktop 将回调地址设为自身 Host 监听器的准确 origin，使原生登录窗口返回到持有该 PKCE 登录尝试的 Host。每个浏览器都可以登录自己的 Uouo.work 账号；Host 按已验证用户身份分别保存账号凭据、租户选择、模型目录、Session 与 Workspace。Host owner 账号与浏览器用户账号保持分开。
 
-使用 `DSH_UOUO_ORIGIN` 可为当前进程配置 Uouo Work 授权与 API 地址；也可在 profile patch 中直接设置 `uouoOrigin`。两者都未设置时，Web bundle 在开发测试环境默认使用 `https://dev.uouo.work:5174`，在生产环境（`NODE_ENV=production` 或打包后的 Desktop 构建）默认使用 `https://app.uouo.work`。部署到其他域名时，复制 [`deploy/templates/uouowork-web.patch.yml`](../../../deploy/templates/uouowork-web.patch.yml)，修改 `uouoOrigin`，并通过 `--patch` 加载副本。模板会从 `ctx.webApp.getAdvertisedUrl()` 生成回调；需将生成的完整 HTTPS 回调地址登记到 Uouo Work 的 `HARNESS_WEB_REDIRECT_URIS` 白名单。若浏览器直接请求 Uouo Work API，其 CORS 白名单也必须包含完整 Web origin，包括非默认端口：`https://dev.uouo.work:3080` 与 `https://dev.uouo.work` 不同。
+使用 `DSH_UOUO_ORIGIN` 可为当前进程配置 Uouo.work 授权与 API 地址；也可在 profile patch 中直接设置 `uouoOrigin`。两者都未设置时，Web bundle 在开发测试环境默认使用 `https://dev.uouo.work:5174`，在生产环境（`NODE_ENV=production` 或打包后的 Desktop 构建）默认使用 `https://app.uouo.work`。部署到其他域名时，复制 [`deploy/templates/uouowork-web.patch.yml`](../../../deploy/templates/uouowork-web.patch.yml)，修改 `uouoOrigin`，并通过 `--patch` 加载副本。模板会从 `ctx.webApp.getAdvertisedUrl()` 生成回调；需将生成的完整 HTTPS 回调地址登记到 Uouo.work 的 `HARNESS_WEB_REDIRECT_URIS` 白名单。若浏览器直接请求 Uouo.work API，其 CORS 白名单也必须包含完整 Web origin，包括非默认端口：`https://dev.uouo.work:3080` 与 `https://dev.uouo.work` 不同。
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
@@ -104,7 +104,7 @@ dsh --profile web --no-open --host "$(hostname -i | awk '{print $1}')" --public-
 
 每个浏览器会话选择一个随发行版交付的 preset（默认 `standard`）。Agent 预设设置页可更改默认项并编辑预设的子插件；保存结果持久化到 `$DSH_HOME/profiles/web/cordis.patch.yml`。只有 Host 提供可编辑的 profile 时，标准模式、PTC 模式和 Creator 才会启用插件管理工具。
 
-随发行版提供销售、生产、供应链和通用业务运营四种 preset，它们沿用标准模式的插件组合，并设置各自的角色指引。Uouo Work 提供方根据 Session 持久化的 preset 选择筛选租户 Skills 及其关联的只读能力；这只整理模型可见的 Skills，不授予业务权限。当前配置没有专用的 Uouo Work 生产 Skill，因此生产 preset 使用现有产品、供应链、工作流和 Odoo Skills。Session 创建后，其 preset 组合保持固定。
+随发行版提供销售、生产、供应链和通用业务运营四种 preset，它们沿用标准模式的插件组合，并设置各自的角色指引。Uouo.work 提供方根据 Session 持久化的 preset 选择筛选租户 Skills 及其关联的只读能力；这只整理模型可见的 Skills，不授予业务权限。当前配置没有专用的 Uouo.work 生产 Skill，因此生产 preset 使用现有产品、供应链、工作流和 Odoo Skills。Session 创建后，其 preset 组合保持固定。
 
 两种模式均通过 `cordis_inspect` 提供只读运行时检查；参见[其上下文影响](../../extensions/tool-cordis/README.zh.md#model-experience)。标准模式、PTC 模式和创造模式包含 `dsh-doc` skill，用于 DSH 相关问题以及你要求的插件或预设工作。该 skill 引导 agent 查阅已安装版本的文档和源码。加载方式及其对上下文的影响参见[模型体验](#model-experience)。
 

@@ -1,5 +1,5 @@
 ---
-description: "用于 Uouo Work 租户 AI 服务中心目录与推理的模型适配器。"
+description: "用于 Uouo.work 租户 AI 服务中心目录与推理的模型适配器。"
 kind: "package-reference"
 ---
 
@@ -21,7 +21,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
-将本插件与 `@deepseek-ai/dsh-uouowork-account`、`@deepseek-ai/dsh-llm` 及附件提供方一起挂载。插件在 `ctx.llm` 注册 `uouowork`，并在界面中显示为 `uouo.work`；模型显示名称来自目录的 `displayName`。每个已配置模型只显示一次。租户配置默认模型时，该目录行使用 `__tenant_default__` 选择 ID，并显示本地化标记；每次请求都会按 Session 租户重新解析此别名后再推理。存活或历史 Session（包括当前未存活的 Session）的模型选择器读取解析后租户的最新目录，不显示“选择后绑定”标记。尚无对话事件的顶层 Session 在切租户后跟随当前租户；已有对话事件的 Session 保留原绑定。旧绑定或失效绑定会在使用时迁移。适配器会重新校验用户选择的 Uouo 模型。
+将本插件与 `@deepseek-ai/dsh-uouowork-account`、`@deepseek-ai/dsh-llm` 及附件提供方一起挂载。插件在 `ctx.llm` 注册 `uouowork`，并在界面中显示为 `uouo.work`；模型显示名称来自目录的 `displayName`。每个已配置模型只显示一次。租户配置默认模型时，该目录行使用 `__tenant_default__` 选择 ID、标记 `isDefault` 并显示本地化标记；每次请求都会按 Session 租户重新解析此别名后再推理。新 Session 默认使用该 Session 的企业默认路由，直到用户记录其他选择。存活或历史 Session（包括当前未存活的 Session）的模型选择器读取解析后租户的最新目录，不显示“选择后绑定”标记。尚无对话事件的顶层 Session 在切租户后跟随当前租户；已有对话事件的 Session 保留原绑定。旧绑定或失效绑定会在使用时迁移。适配器会重新校验用户选择的 Uouo 模型。
 
 生成请求必须带 `GenerateOptions.sessionId`。缺失或未绑定的 Session 会被拒绝。适配器将消息、system 文本、工具、工具结果、工具调用、温度、最大输出 token 和推理档位映射到 Uouo 完成接口。它会发送 Harness User-Agent，并在整次请求中使用 Session 的租户。支持视觉的目录条目可接收 data URL 图片附件。非流式端点的完整结果会被转换为文本和工具调用分片，并保留服务端提供的用量。
 

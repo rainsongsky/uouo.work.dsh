@@ -682,11 +682,11 @@ const SERVICE_ROLES: ServiceRole[] = [
   {
     key: 'uouoAccount',
     pkg: 'uouowork-account',
-    title: 'Uouo Work account',
+    title: 'Uouo.work account',
     mode: 'service',
     implementations: [],
     consumers: ['llm-uouowork', 'connector-uouowork'],
-    note: 'The Host owns Uouo Work authorization and tenant-bound model and capability calls; its model adapter proxies tenant inference, and its connector loads published Skills and routes approved business work through Uouo Work Tasks.',
+    note: 'The Host owns Uouo.work authorization and tenant-bound model and capability calls; its model adapter proxies tenant inference, and its connector loads published Skills and routes approved business work through Uouo.work Tasks.',
   },
   {
     key: 'deepseekAuth',

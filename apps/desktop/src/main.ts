@@ -1065,7 +1065,7 @@ async function main(): Promise<void> {
     }
     const account = await welcomeBackend.account.getSnapshot()
     if (account.status !== 'signed-in' || account.activeTenantId === null) {
-      throw new Error('Host authentication requires an active Uouo Work account')
+      throw new Error('Host authentication requires an active Uouo.work account')
     }
     const target = validateHostLinkAuthenticationUrl(candidateUrl, account.activeTenantId)
     await shell.openExternal(target)
@@ -1780,7 +1780,7 @@ async function main(): Promise<void> {
       if (accountBackend === undefined) throw new Error('desktop welcome: account backend unavailable')
       const account = await accountBackend.getSnapshot()
       if (account.status !== 'signed-in' || account.activeTenantId === null) {
-        throw new Error('desktop welcome: an active Uouo Work tenant is required')
+        throw new Error('desktop welcome: an active Uouo.work tenant is required')
       }
       stage = 'Host directory read'
       let directory = await accountBackend.getHostDirectory()
@@ -1825,7 +1825,7 @@ async function main(): Promise<void> {
       try {
         await uouoWindows.syncAccountSession(await accountBackend.getServiceOrigin())
       } catch (error) {
-        console.warn('desktop: Uouo Work browser session could not be shared with the linked Host',
+        console.warn('desktop: Uouo.work browser session could not be shared with the linked Host',
           error instanceof Error ? error.name : 'non-error rejection')
       }
       uouoWindows.closeOffice(false)
@@ -1858,7 +1858,7 @@ async function main(): Promise<void> {
     if (target === 'cloud') {
       const account = await accountBackend.getSnapshot()
       if (account.status !== 'signed-in' || account.activeTenantId === null) {
-        throw new Error('desktop welcome: an active Uouo Work tenant is required for the cloud Agent')
+        throw new Error('desktop welcome: an active Uouo.work tenant is required for the cloud Agent')
       }
       const cloud = resolveCloudAgentHost(await accountBackend.getHostDirectory())
       if (cloud === undefined) throw new Error('desktop welcome: no cloud Agent Host is registered for the active tenant')
@@ -2179,14 +2179,14 @@ async function main(): Promise<void> {
     try {
       handoff = await welcomeBackend.account.createOfficeSessionHandoff()
     } catch (error) {
-      console.error('desktop Office: Uouo Work sign-in handoff failed', error instanceof Error ? error.name : 'non-error rejection')
+      console.error('desktop Office: Uouo.work sign-in handoff failed', error instanceof Error ? error.name : 'non-error rejection')
       const isChinese = locale.id === 'zh-CN'
       await dialog.showMessageBox(owner, {
         type: 'warning',
         title: isChinese ? '无法打开办公模式' : 'Could not open Office mode',
         message: isChinese
-          ? '无法同步 Uouo Work 登录状态。请返回 Agent 模式重新登录后重试。'
-          : 'Could not sync your Uouo Work sign-in. Return to Agent mode, sign in again, and retry.',
+          ? '无法同步 Uouo.work 登录状态。请返回 Agent 模式重新登录后重试。'
+          : 'Could not sync your Uouo.work sign-in. Return to Agent mode, sign in again, and retry.',
         buttons: [isChinese ? '确定' : 'OK'],
       })
       return
@@ -2269,7 +2269,7 @@ async function main(): Promise<void> {
     windowsLanguage = locale.id
     refreshApplicationMenu()
     if (enteredWorkspace) return
-    // Desktop Agent placement is selected after Uouo Work state is available.
+    // Desktop Agent placement is selected after Uouo.work state is available.
     raiseAfterUpdate = false
     await showWelcome()
   }

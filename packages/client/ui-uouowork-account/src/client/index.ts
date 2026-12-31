@@ -1,4 +1,4 @@
-/** Uouo Work account, tenant, and Office/Agent mode controls. */
+/** Uouo.work account, tenant, and Office/Agent mode controls. */
 import type { Context } from '@deepseek-ai/cordis'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -30,14 +30,16 @@ import { createUouoLoginPageUrl } from './uouo-login-url.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
-    /** Uouo Work identity, tenant, and mode controls. */
+    /** Uouo.work identity, tenant, and mode controls. */
     'uouowork.account': UouoAccountKey
   }
 }
 
 declare module '@deepseek-ai/cordis' {
   interface Events {
-    /** The signed-in Uouo Work identity or active tenant changed in this browser. @mode emit */
+    /** The signed-in Uouo.work identity or active tenant changed in this browser. @mode emit
+     * @param scope - active account scope, or the empty signed-out scope.
+     */
     'uouo-account/client-scope-changed'(scope: { readonly userId: string; readonly tenantId: string | null }): void
   }
 }
@@ -171,14 +173,14 @@ export function apply(ctx: Context): void {
     if (bridge !== undefined) return bridge.openPage('agent', tenantId)
     if (hostNavigationBridge !== undefined) return hostNavigationBridge.openPage('agent', tenantId)
     const origin = await ctx.remote.uouoworkAccount.getServiceOrigin()
-    if (!origin.ok) throw new Error('Uouo Work service origin was unavailable')
+    if (!origin.ok) throw new Error('Uouo.work service origin was unavailable')
     window.location.assign(buildPlatformPageUrl(origin.value, 'agent', tenantId))
   }
   const requestHostLinkReauthentication = async (tenantId: UouoTenantId): Promise<UouoLoginAttemptId> => {
     const popup = bridge === undefined && hostNavigationBridge === undefined
       ? window.open('about:blank', '_blank') : null
     if (bridge === undefined && hostNavigationBridge === undefined && popup === null) {
-      throw new Error('The Uouo Work password verification page was blocked by the browser.')
+      throw new Error('The Uouo.work password verification page was blocked by the browser.')
     }
     if (popup !== null) popup.opener = null
     let attemptId: UouoLoginAttemptId | undefined
@@ -247,7 +249,7 @@ export function apply(ctx: Context): void {
     publish({ error: null, loginRequest: null })
     let request: UouoLoginRequest | undefined
     try {
-      // The Gateway counts optional argument positions. Let Uouo Work select the tenant.
+      // The Gateway counts optional argument positions. Let Uouo.work select the tenant.
       const result = await ctx.remote.uouoworkAccount.startLogin(undefined)
       if (!result.ok) throw result.error
       const loginRequest = result.value
@@ -380,7 +382,7 @@ export function apply(ctx: Context): void {
         const snapshot = state.getSnapshot().snapshot
         const email = snapshot?.status === 'signed-in' ? snapshot.user?.email : undefined
         const origin = await ctx.remote.uouoworkAccount.getServiceOrigin()
-        if (!origin.ok) throw new Error('Uouo Work service origin was unavailable')
+        if (!origin.ok) throw new Error('Uouo.work service origin was unavailable')
         const result = await ctx.remote.uouoworkAccount.logout()
         if (!result.ok) throw new Error('account logout was refused')
         window.location.assign(buildPlatformLogoutUrl(origin.value, email))
@@ -403,7 +405,7 @@ export function apply(ctx: Context): void {
         return undefined
       }
       const result = await ctx.remote.uouoworkAccount.getServiceOrigin()
-      if (!result.ok) throw new Error('Uouo Work service origin was unavailable')
+      if (!result.ok) throw new Error('Uouo.work service origin was unavailable')
       return buildPlatformPageUrl(result.value, 'messages', state.getSnapshot().snapshot?.activeTenantId ?? '', action)
     } catch (error) {
       publish({ error: 'operation' })
@@ -417,7 +419,7 @@ export function apply(ctx: Context): void {
       return undefined
     }
     const result = await ctx.remote.uouoworkAccount.getServiceOrigin()
-    if (!result.ok) throw new Error('Uouo Work service origin was unavailable')
+    if (!result.ok) throw new Error('Uouo.work service origin was unavailable')
     return buildPlatformPageUrl(result.value, page, state.getSnapshot().snapshot?.activeTenantId ?? '')
   }
 
@@ -432,7 +434,7 @@ export function apply(ctx: Context): void {
     const revision = preferenceRevision
     try {
       const result = await ctx.remote.uouoworkAccount.getPreferences(userId)
-      if (!result.ok) throw new Error('Uouo Work preferences could not be read')
+      if (!result.ok) throw new Error('Uouo.work preferences could not be read')
       if (!isCurrentPreferenceRequest(userId, epoch, revision, state.getSnapshot(), preferenceEpoch, preferenceRevision)) return
       const localeId = result.value.displayLanguage === 'zh-CN' ? 'zh'
         : result.value.displayLanguage === 'en-US' ? 'en' : undefined
@@ -479,7 +481,7 @@ export function apply(ctx: Context): void {
     localOnlyPreferences = { ...localOnlyPreferences, [field]: false }
     publishPreferenceNotice(currentPreferenceNotice(failedPreferences, localOnlyPreferences))
     void ctx.remote.uouoworkAccount.setPreferences(userId, value).then((result) => {
-      if (!result.ok) throw new Error('Uouo Work preferences could not be saved')
+      if (!result.ok) throw new Error('Uouo.work preferences could not be saved')
       if (preferenceEpoch !== epoch || preferenceFieldRevision[field] !== fieldRevision
         || !isCurrentPreferenceAccount(userId, state.getSnapshot(), preferenceEpoch, epoch)) return
       pendingPreferences = { ...pendingPreferences, [field]: false }
@@ -601,7 +603,7 @@ export function apply(ctx: Context): void {
     const stream = ctx.remote.$stream<UouoAccountUpdate>({
       name: 'uouoworkAccount',
       open: signal => ctx.remote.uouoworkAccount.watch(signal),
-      ended: () => new Error('Uouo Work account stream ended'),
+      ended: () => new Error('Uouo.work account stream ended'),
       carrierFailed: () => { publish({ loading: false, error: 'connection' }) },
     })
     let ended: boolean = false
@@ -728,10 +730,13 @@ export function apply(ctx: Context): void {
   ctx.remoteAccess.whenAccess('uouoworkAccount/watch', () => ctx.slots.inject('shell.topbar.leading', () => ctx.slots.register({
     name: 'shell.topbar.leading', locale: NS, inject: () => headerInjected,
   }, WorkspaceHeaderControls)))
-  ctx.remoteAccess.whenAccess('uouoworkAccount/watch', () => ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
-    name: 'sidebar.footer.action', id: 'uouowork-host-connections', order: 100,
-    locale: NS, inject: () => hostConnectionsInjected,
-  }, HostConnectionsControl)))
+  const showHostConnectionsSidebarControl = false
+  if (showHostConnectionsSidebarControl) {
+    ctx.remoteAccess.whenAccess('uouoworkAccount/watch', () => ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
+      name: 'sidebar.footer.action', id: 'uouowork-host-connections', order: 100,
+      locale: NS, inject: () => hostConnectionsInjected,
+    }, HostConnectionsControl)))
+  }
   ctx.remoteAccess.whenAccess('uouoworkAccount/watch', () => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay', id: 'uouowork-login-gate', locale: NS, inject: () => loginGateInjected,
   }, UouoWebLoginGate)))
@@ -761,7 +766,7 @@ function themePreferences(snapshot: ThemeSnapshot, syncNotice: AccountMenuPrefer
   }
 }
 
-/** Build a same-origin Uouo Work link from a closed set of menu destinations. */
+/** Build a same-origin Uouo.work link from a closed set of menu destinations. */
 function buildPlatformPageUrl(origin: string, page: UouoWorkPage, tenantId: string, action?: UouoOfficeAction): string {
   const path = action === 'spotlight-embed' ? '/spotlight.html'
     : page === 'agent' ? '/agent'

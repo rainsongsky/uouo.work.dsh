@@ -1,4 +1,4 @@
-/** Host-owned Uouo Work login, tenant selection, profile photos, and bearer-backed model calls. */
+/** Host-owned Uouo.work login, tenant selection, profile photos, and bearer-backed model calls. */
 
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { AsyncLocalStorage } from 'node:async_hooks'
@@ -73,8 +73,8 @@ export type * from './types.ts'
 function avatarRemoteFailure(error: unknown, operation: 'read' | 'write'): RemoteError {
   const accountError = error instanceof UouoAccountError ? error : undefined
   const message = accountError?.message ?? (operation === 'read'
-    ? 'Uouo Work could not read the profile photo.'
-    : 'Uouo Work could not update the profile photo.')
+    ? 'Uouo.work could not read the profile photo.'
+    : 'Uouo.work could not update the profile photo.')
   return new RemoteError('uouowork-account/avatar-failed', message, {
     operation, reason: accountError?.code ?? 'UOUO_API_FAILED',
   }, { cause: error })
@@ -96,7 +96,7 @@ declare module '@deepseek-ai/cordis' {
 
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface PrincipalMap {
-    /** Authenticated Uouo Work user represented by a signed browser cookie. */
+    /** Authenticated Uouo.work user represented by a signed browser cookie. */
     'uouowork-user': { readonly kind: 'uouowork-user'; readonly userId: UouoUserId }
   }
 }
@@ -121,7 +121,7 @@ type StoredLoginSession = z.infer<typeof storedSessionSchema>
 const browserLoginProvider: BrowserLoginProvider = {
   id: 'uouowork',
   path: BROWSER_LOGIN_PATH,
-  label: { en: 'Sign in with Uouo Work', zh: '使用 Uouo Work 登录' },
+  label: { en: 'Sign in with Uouo.work', zh: '使用 Uouo.work 登录' },
   autoStartQuery: { dsh_client: '1', dsh_surface: 'web' },
   forwardQuery: [...WEB_AGENT_QUERY_KEYS],
 }
@@ -161,14 +161,14 @@ function retryAfterMs(value: string | null): number | undefined {
   return Number.isFinite(delay) && delay > 0 ? delay : undefined
 }
 
-/** Select the Uouo Work API defaults used by an unpackaged Desktop development Host. */
+/** Select the Uouo.work API defaults used by an unpackaged Desktop development Host. */
 const desktopDevelopment = process.env['DSH_DESKTOP_DEV_APP'] === '1'
 const defaultUouoOrigin = desktopDevelopment ? 'https://dev.uouo.work' : 'https://app.uouo.work'
 const defaultApiPathPrefix = desktopDevelopment ? '/platform-api' : ''
 
-/** Deployment origin and deadline for the Uouo Work Platform API. */
+/** Deployment origin and deadline for the Uouo.work Platform API. */
 export interface Config {
-  /** HTTPS Uouo Work origin hosting the authorize page and API; defaults to production, while dev/test deployments use `https://dev.uouo.work`. */
+  /** HTTPS Uouo.work origin hosting the authorize page and API; defaults to production, while dev/test deployments use `https://dev.uouo.work`. */
   uouoOrigin?: string
   /** Advertised Web root used to build the OAuth callback URI; omitted for Desktop's loopback callback. */
   callbackBaseUrl?: string
@@ -355,7 +355,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   private closed = false
 
   /** Resolve the active tenant for one authenticated account without using caller-supplied tenant data.
-   * @param userId - verified Uouo Work account identifier from the Remote principal.
+   * @param userId - verified Uouo.work account identifier from the Remote principal.
    * @returns the current tenant and this account's issuing origin, or undefined when signed out or tenantless.
    */
   activeTenantForUser(userId: string): { readonly tenantId: UouoTenantId; readonly origin: string } | undefined {
@@ -439,7 +439,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     return this.legacyOwnerAccount() && this.isLegacyOwnerWorkspaceSession(sessionId)
   }
 
-  /** @param ctx - Host context providing the local callback server. @param config - Uouo Work deployment options. */
+  /** @param ctx - Host context providing the local callback server. @param config - Uouo.work deployment options. */
   constructor(ctx: Context, config: Config = {}) {
     super(ctx, 'uouoAccount', { namespace: 'uouoworkAccount' })
     const resolved = Config(config)
@@ -563,7 +563,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     const principal = principalOf(this.ctx.invocation)
     if (principal === undefined) return OWNER_ACCOUNT_KEY
     if (principal.kind === 'uouowork-user') return accountKeyForUser(principal.userId)
-    throw new UouoAccountError('This Remote identity cannot use a Uouo Work account.', 'UOUO_SIGN_IN_REQUIRED')
+    throw new UouoAccountError('This Remote identity cannot use a Uouo.work account.', 'UOUO_SIGN_IN_REQUIRED')
   }
 
   private currentState(): AccountState {
@@ -571,7 +571,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     let state = this.states.get(key)
     if (state === undefined) {
       const userId = userIdFromAccountKey(key)
-      if (userId === undefined) throw new UouoAccountError('This Remote identity cannot use a Uouo Work account.', 'UOUO_SIGN_IN_REQUIRED')
+      if (userId === undefined) throw new UouoAccountError('This Remote identity cannot use a Uouo.work account.', 'UOUO_SIGN_IN_REQUIRED')
       state = createAccountState(key, userId)
       this.states.set(key, state)
     }
@@ -664,7 +664,7 @@ export class UouoWorkAccount extends TypertRemoteService {
         const tenantId = this.activeTenantId
         if (tenantId === null) {
           if (this.currentOwnerKind() === 'owner') return
-          throw new UouoAccountError('Select a Uouo Work tenant before creating a tenant-bound Session.', 'UOUO_TENANT_UNAVAILABLE')
+          throw new UouoAccountError('Select a Uouo.work tenant before creating a tenant-bound Session.', 'UOUO_TENANT_UNAVAILABLE')
         }
         this.persistSessionBinding(session, {
           userId: account.user.id,
@@ -803,10 +803,10 @@ export class UouoWorkAccount extends TypertRemoteService {
   }
 
   /**
-   * Read the signed-in user's current Uouo Work profile photo.
-   * @param userId - expected Uouo Work user id; prevents reads from crossing an account switch.
+   * Read the signed-in user's current Uouo.work profile photo.
+   * @param userId - expected Uouo.work user id; prevents reads from crossing an account switch.
    * @returns the bounded Matrix thumbnail data URL, or null when the account has no profile photo.
-   * @throws when the current account does not match userId or Uouo Work cannot read the Matrix profile photo.
+   * @throws when the current account does not match userId or Uouo.work cannot read the Matrix profile photo.
    */
   @Remote
   async getAvatar(userId: UouoUserId): Promise<string | null> {
@@ -827,11 +827,11 @@ export class UouoWorkAccount extends TypertRemoteService {
   }
 
   /**
-   * Upload, synchronize, or remove the signed-in user's Uouo Work profile photo.
-   * @param userId - expected Uouo Work user id; prevents writes from crossing an account switch.
+   * Upload, synchronize, or remove the signed-in user's Uouo.work profile photo.
+   * @param userId - expected Uouo.work user id; prevents writes from crossing an account switch.
    * @param value - bounded PNG, JPEG, or WebP data URL, or null to remove it.
    * @returns the normalized shared profile photo, or null after removing it.
-   * @throws when the current account does not match userId, the value is invalid, or Uouo Work cannot synchronize the photo.
+   * @throws when the current account does not match userId, the value is invalid, or Uouo.work cannot synchronize the photo.
    */
   @Remote
   async setAvatar(userId: UouoUserId, value: string | null): Promise<string | null> {
@@ -859,8 +859,8 @@ export class UouoWorkAccount extends TypertRemoteService {
   }
 
   /**
-   * Read the supported account display preferences from Uouo Work.
-   * @param userId - expected Uouo Work user id; prevents reads from crossing an account switch.
+   * Read the supported account display preferences from Uouo.work.
+   * @param userId - expected Uouo.work user id; prevents reads from crossing an account switch.
    * @returns the saved display language and theme mode, when configured.
    * @throws when the current account does not match userId or the Harness preferences API is unavailable.
    */
@@ -876,8 +876,8 @@ export class UouoWorkAccount extends TypertRemoteService {
   }
 
   /**
-   * Save supported display preferences to the account shared with Uouo Work.
-   * @param userId - expected Uouo Work user id; prevents writes from crossing an account switch.
+   * Save supported display preferences to the account shared with Uouo.work.
+   * @param userId - expected Uouo.work user id; prevents writes from crossing an account switch.
    * @param value - nonempty partial display language and theme update.
    * @returns the saved display language and theme mode, when configured.
    * @throws when the current account does not match userId, the patch is empty, or the Harness preferences API is unavailable.
@@ -909,7 +909,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /**
    * Read the linked DSH Hosts for one active tenant membership.
-   * @param userId - expected signed-in Uouo Work account identifier.
+   * @param userId - expected signed-in Uouo.work account identifier.
    * @param tenantId - active tenant whose linked Hosts are listed.
    * @returns linked endpoints and the account's selected Host for that tenant.
    */
@@ -928,7 +928,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /**
    * Rename an existing Host connection without changing its endpoint or execution location.
-   * @param userId - expected signed-in Uouo Work account identifier.
+   * @param userId - expected signed-in Uouo.work account identifier.
    * @param tenantId - active tenant that owns the link.
    * @param hostId - existing account-and-tenant Host connection.
    * @param name - new display name.
@@ -950,7 +950,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /**
    * Create a one-time request that a candidate Host can consume after password reauthentication.
-   * @param userId - expected signed-in Uouo Work account identifier.
+   * @param userId - expected signed-in Uouo.work account identifier.
    * @param tenantId - active tenant that owns the pending link.
    * @param input - requested Host name, origin and execution location.
    * @returns a short-lived opaque token to pass to the candidate Host in a URL fragment.
@@ -972,7 +972,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /**
    * Complete a pending Host link using the fresh Harness session created by password reauthentication.
-   * @param userId - expected signed-in Uouo Work account identifier.
+   * @param userId - expected signed-in Uouo.work account identifier.
    * @param tenantId - tenant to verify and associate with the candidate Host.
    * @param token - opaque, short-lived token issued by createHostLinkChallenge.
    * @returns the Host connection that the account may now select.
@@ -995,7 +995,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /**
    * Select one linked Host as the account's active Host for the tenant.
-   * @param userId - expected signed-in Uouo Work account identifier.
+   * @param userId - expected signed-in Uouo.work account identifier.
    * @param tenantId - tenant that owns the selected link.
    * @param hostId - Host connection returned by listHostConnections.
    * @returns the selected account-level Host ID.
@@ -1017,7 +1017,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /**
    * Unlink a Host from one tenant without deleting its data.
-   * @param userId - expected signed-in Uouo Work account identifier.
+   * @param userId - expected signed-in Uouo.work account identifier.
    * @param tenantId - tenant that owns the link.
    * @param hostId - Host connection returned by listHostConnections.
    * @returns void after the registry confirms removal.
@@ -1050,8 +1050,8 @@ export class UouoWorkAccount extends TypertRemoteService {
     return this.origin
   }
 
-  /** Create a two-minute, one-use grant so Desktop Office can establish the matching Uouo Work login.
-   * @returns an opaque ticket and verifier; the Matrix credential stays encrypted on Uouo Work.
+  /** Create a two-minute, one-use grant so Desktop Office can establish the matching Uouo.work login.
+   * @returns an opaque ticket and verifier; the Matrix credential stays encrypted on Uouo.work.
    * @throws when no tenant is active, the Harness session has no Matrix delegation, or the API is unavailable.
    */
   @Remote
@@ -1105,7 +1105,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     return this.beginLogin(tenantId, 'account')
   }
 
-  /** Start an explicit Uouo Work password reauthentication for a Host link.
+  /** Start an explicit Uouo.work password reauthentication for a Host link.
    * @param tenantId - tenant that the new authorization must select.
    * @returns PKCE authorize URL, attempt ID, and exact callback URI.
    * @throws when the account is signed out, the tenant is unavailable, or another login is pending.
@@ -1123,24 +1123,24 @@ export class UouoWorkAccount extends TypertRemoteService {
   private async beginLogin(tenantId: UouoTenantId | undefined, purpose: 'account' | 'browser' | 'reauthentication'): Promise<UouoLoginRequest> {
     this.ensureOpen()
     if (purpose === 'account' && this.session !== undefined) {
-      throw new UouoAccountError('Sign out before starting another Uouo Work login.', 'UOUO_LOGIN_IN_PROGRESS')
+      throw new UouoAccountError('Sign out before starting another Uouo.work login.', 'UOUO_LOGIN_IN_PROGRESS')
     }
     if (purpose === 'reauthentication' && this.session === undefined) {
       throw new UouoAccountError('Sign in before reauthenticating a Host link.', 'UOUO_SIGN_IN_REQUIRED')
     }
     if (this.attempt?.phase === 'failed') this.cancelAttempt(this.attempt)
     if (purpose !== 'browser' && (this.attempt !== undefined || this.loginStartPending)) {
-      throw new UouoAccountError('A Uouo Work login is already waiting for browser approval.', 'UOUO_LOGIN_IN_PROGRESS')
+      throw new UouoAccountError('A Uouo.work login is already waiting for browser approval.', 'UOUO_LOGIN_IN_PROGRESS')
     }
     if (purpose !== 'browser') this.loginStartPending = true
     try {
       const rememberedEmail = purpose === 'browser' ? undefined : await this.loadLastLoginEmail()
       this.ensureOpen()
       if (purpose === 'account' && (this.session !== undefined || hasLoginAttempt(this.attempt))) {
-        throw new UouoAccountError('A Uouo Work login is already waiting for browser approval.', 'UOUO_LOGIN_IN_PROGRESS')
+        throw new UouoAccountError('A Uouo.work login is already waiting for browser approval.', 'UOUO_LOGIN_IN_PROGRESS')
       }
       if (purpose === 'reauthentication' && (this.session === undefined || hasLoginAttempt(this.attempt))) {
-        throw new UouoAccountError('The current Uouo Work session changed before reauthentication started.', 'UOUO_LOGIN_IN_PROGRESS')
+        throw new UouoAccountError('The current Uouo.work session changed before reauthentication started.', 'UOUO_LOGIN_IN_PROGRESS')
       }
       const redirectUri = this.callbackUri()
       const browserReturnUrl = purpose === 'browser' ? this.browserReturnUrl(redirectUri, tenantId) : undefined
@@ -1214,10 +1214,10 @@ export class UouoWorkAccount extends TypertRemoteService {
     return catalog
   }
 
-  /** Read the Agent implementation configured for the active Uouo Work tenant.
+  /** Read the Agent implementation configured for the active Uouo.work tenant.
    * @param tenantId - active tenant from the signed-in account snapshot.
-   * @returns the native Uouo Work Agent or the DeepSeek Harness Agent runtime.
-   * @throws when the tenant is not active, the account changes, or Uouo Work cannot return a valid setting.
+   * @returns the native Uouo.work Agent or the DeepSeek Harness Agent runtime.
+   * @throws when the tenant is not active, the account changes, or Uouo.work cannot return a valid setting.
    */
   @Remote
   async getAgentModeRuntime(tenantId: UouoTenantId): Promise<UouoAgentModeRuntime> {
@@ -1261,7 +1261,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   async switchTenant(tenantId: UouoTenantId): Promise<UouoAccountSnapshot> {
     const session = this.requireSession()
     if (!this.tenants.some(tenant => tenant.tenantId === tenantId)) {
-      throw new UouoAccountError('Choose an active tenant from this Uouo Work account.', 'UOUO_TENANT_UNAVAILABLE')
+      throw new UouoAccountError('Choose an active tenant from this Uouo.work account.', 'UOUO_TENANT_UNAVAILABLE')
     }
     await this.persistCurrentSession(session, this.tenants, tenantId)
     if (this.session !== session) throw this.signedOutError()
@@ -1360,7 +1360,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   async listModels(signal?: AbortSignal): Promise<UouoModelCatalog> {
     const session = this.requireSession()
     const tenantId = this.activeTenantId
-    if (tenantId === null) throw new UouoAccountError('Select a Uouo Work tenant before choosing a model.', 'UOUO_TENANT_UNAVAILABLE')
+    if (tenantId === null) throw new UouoAccountError('Select a Uouo.work tenant before choosing a model.', 'UOUO_TENANT_UNAVAILABLE')
     return this.fetchModels(session, tenantId, signal)
   }
 
@@ -1400,7 +1400,7 @@ export class UouoWorkAccount extends TypertRemoteService {
    * Verify a selected model against the Session tenant and bind an unbound live Session to the active tenant.
    * Top-level Sessions without conversation content follow the active tenant; Sessions with conversation content keep
    * their existing tenant.
-   * @param sessionId - live Session whose user selected a Uouo Work model.
+   * @param sessionId - live Session whose user selected a Uouo.work model.
    * @param modelId - selected catalog model id or the tenant-default alias.
    * @returns whether the Session received a new durable tenant binding.
    * @throws when the selected model is unavailable, the Session belongs to another user, or the binding cannot be stored.
@@ -1459,7 +1459,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     if (stored === undefined && liveSession.header.createdAt <= this.loginAt) throw this.unboundSessionError()
     const tenantId = this.activeTenantId
     if (tenantId === null) {
-      throw new UouoAccountError('Select a Uouo Work tenant before choosing a model.', 'UOUO_TENANT_UNAVAILABLE')
+      throw new UouoAccountError('Select a Uouo.work tenant before choosing a model.', 'UOUO_TENANT_UNAVAILABLE')
     }
     await this.requireSelectableModel(account, tenantId, modelId)
     if (this.session !== account) throw this.signedOutError()
@@ -1552,7 +1552,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   }
 
   /**
-   * Invoke one directly executable Uouo Work Skill capability using the Session's immutable tenant binding.
+   * Invoke one directly executable Uouo.work Skill capability using the Session's immutable tenant binding.
    * @param sessionId - originating Session; it is never rebound after tenant switching.
    * @param capabilityId - capability id from the tenant catalog.
    * @param input - JSON object validated by the registered capability schema on the server.
@@ -1625,7 +1625,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     }
   }
 
-  /** Create an idempotent draft Uouo Work task for one Harness Session tenant.
+  /** Create an idempotent draft Uouo.work task for one Harness Session tenant.
    * @param sessionId - Harness Session whose tenant owns the task.
    * @param input - stable request ID, business domain, goal, and optional title.
    * @param signal - optional cancellation for the Platform request.
@@ -1666,7 +1666,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /** Read only a Task owned by the actor and tenant bound to one Harness Session.
    * @param sessionId - Harness Session whose tenant and user own the task.
-   * @param taskId - Uouo Work Task identifier.
+   * @param taskId - Uouo.work Task identifier.
    * @param signal - optional cancellation for the Platform request.
    * @returns the server-owned Task summary.
    */
@@ -1695,7 +1695,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /** Read source-classified facts or a recorded plan for a record owned by this Session's Task.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - Uouo Work Task identifier.
+   * @param taskId - Uouo.work Task identifier.
    * @param recordId - supply-chain record already associated with that Task.
    * @param signal - optional cancellation for the Platform request.
    * @returns validated scenario facts or plan with freshness, approval, and execution summaries when present.
@@ -1756,13 +1756,13 @@ export class UouoWorkAccount extends TypertRemoteService {
     }
   }
 
-  /** Record or refresh Uouo Work's deterministic replenishment decision proposal.
+  /** Record or refresh Uouo.work's deterministic replenishment decision proposal.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - owned Uouo Work Task identifier.
+   * @param taskId - owned Uouo.work Task identifier.
    * @param recordId - replenishment record associated with that Task.
    * @param reason - required explanation when revising a prior decision after facts changed.
    * @param signal - caller cancellation.
-   * @returns a bounded proposal summary that still requires Uouo Work review.
+   * @returns a bounded proposal summary that still requires Uouo.work review.
    */
   @sessionAccount
   async proposeSupplyChainDecisionForSession(
@@ -1799,13 +1799,13 @@ export class UouoWorkAccount extends TypertRemoteService {
     }
   }
 
-  /** Record a deterministic two-location inventory transfer proposal in Uouo Work.
+  /** Record a deterministic two-location inventory transfer proposal in Uouo.work.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - owned Uouo Work Task identifier.
+   * @param taskId - owned Uouo.work Task identifier.
    * @param input - product, locations, and tenant policy inputs for the transfer rules.
    * @param requestId - stable Harness tool call ID used to retry the same proposal safely.
    * @param signal - caller cancellation.
-   * @returns a bounded facts and calculation summary that still requires Uouo Work review.
+   * @returns a bounded facts and calculation summary that still requires Uouo.work review.
    */
   @sessionAccount
   async planSupplyChainTransferForSession(
@@ -1869,9 +1869,9 @@ export class UouoWorkAccount extends TypertRemoteService {
     }
   }
 
-  /** Submit an already prepared transfer after Uouo Work confirms its linked Workflow approval, or reconcile an unknown result.
+  /** Submit an already prepared transfer after Uouo.work confirms its linked Workflow approval, or reconcile an unknown result.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - owned Uouo Work Task identifier.
+   * @param taskId - owned Uouo.work Task identifier.
    * @param recordId - owned inventory transfer record identifier.
    * @param input - approved decision and fixed connector operation.
    * @param requestId - stable Harness tool call ID for submit idempotency.
@@ -1930,7 +1930,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /** Submit an approved, prepared procurement draft or reconcile an unknown submission result.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - owned Uouo Work Task identifier.
+   * @param taskId - owned Uouo.work Task identifier.
    * @param recordId - owned procurement record identifier.
    * @param input - approved decision, authorized connector, and optional original reconciliation key.
    * @param requestId - stable Harness tool call ID for submit idempotency.
@@ -1986,14 +1986,14 @@ export class UouoWorkAccount extends TypertRemoteService {
     }
   }
 
-  /** Record a completed manual supply-chain action for review in Uouo Work.
+  /** Record a completed manual supply-chain action for review in Uouo.work.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - owned Uouo Work Task identifier.
+   * @param taskId - owned Uouo.work Task identifier.
    * @param recordId - owned replenishment or transfer record identifier.
    * @param input - current decision and user-provided action, external reference, evidence reference, and note.
    * @param requestId - stable Harness tool call ID used to derive the receipt idempotency key.
    * @param signal - caller cancellation.
-   * @returns bounded receipt summary awaiting Uouo Work review; this method does not perform the reported action.
+   * @returns bounded receipt summary awaiting Uouo.work review; this method does not perform the reported action.
    */
   @sessionAccount
   async reportSupplyChainExecutionReceiptForSession(
@@ -2042,11 +2042,11 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /** Create a procurement proposal from the current replenishment decision and saved supplier selection.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - owned Uouo Work Task identifier.
+   * @param taskId - owned Uouo.work Task identifier.
    * @param input - replenishment decision and explicit inbound quantity policy.
    * @param requestId - stable Harness tool call ID used for safe retries.
    * @param signal - caller cancellation.
-   * @returns a bounded proposal that still requires review in Uouo Work.
+   * @returns a bounded proposal that still requires review in Uouo.work.
    */
   @sessionAccount
   async planSupplyChainProcurementForSession(
@@ -2088,7 +2088,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   /** List safe supply-chain record summaries attached to an owned Task.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - Uouo Work Task identifier.
+   * @param taskId - Uouo.work Task identifier.
    * @param signal - optional cancellation for the Platform request.
    * @returns task-scoped records without workflow or execution event contents.
    */
@@ -2121,9 +2121,9 @@ export class UouoWorkAccount extends TypertRemoteService {
     }
   }
 
-  /** Create or reuse an owned replenishment record linked to one Uouo Work Task.
+  /** Create or reuse an owned replenishment record linked to one Uouo.work Task.
    * @param sessionId - Harness Session whose tenant and user own the Task.
-   * @param taskId - Uouo Work Task identifier.
+   * @param taskId - Uouo.work Task identifier.
    * @param input - catalog-backed SKU context and stable idempotency key.
    * @param signal - optional cancellation for the Platform request.
    * @returns safe record summary and whether this request created it.
@@ -2213,22 +2213,22 @@ export class UouoWorkAccount extends TypertRemoteService {
         })
       } catch (error) {
         if (combined.aborted) throw combined.reason ?? error
-        throw new UouoAccountError('Uouo Work could not confirm the Task message outcome; read Task status before retrying.', 'UOUO_API_FAILED', { cause: error })
+        throw new UouoAccountError('Uouo.work could not confirm the Task message outcome; read Task status before retrying.', 'UOUO_API_FAILED', { cause: error })
       }
       if (response.status === 401) {
         if (await this.isSessionUnauthorized(session.token, path)) {
           this.expireSession(session.token)
           throw this.signedOutError()
         }
-        throw new UouoAccountError(`Uouo Work returned HTTP 401 at ${path}.`, 'UOUO_API_FAILED', { transient: true })
+        throw new UouoAccountError(`Uouo.work returned HTTP 401 at ${path}.`, 'UOUO_API_FAILED', { transient: true })
       }
       if (!response.ok) {
         const responseCode = await this.readPlatformErrorCode(response)
         const detail = responseCode === undefined ? '' : ` (${responseCode})`
-        throw new UouoAccountError(`Uouo Work returned HTTP ${response.status}${detail} at ${path}.`, 'UOUO_API_FAILED')
+        throw new UouoAccountError(`Uouo.work returned HTTP ${response.status}${detail} at ${path}.`, 'UOUO_API_FAILED')
       }
       if (!await discardTaskMessageEventStream(response)) {
-        throw new UouoAccountError('Uouo Work returned an invalid Agent Task stream.', 'UOUO_RESPONSE_INVALID')
+        throw new UouoAccountError('Uouo.work returned an invalid Agent Task stream.', 'UOUO_RESPONSE_INVALID')
       }
       if (this.session !== session) throw this.signedOutError()
       if (combined.aborted) throw combined.reason ?? this.signedOutError()
@@ -2287,7 +2287,7 @@ export class UouoWorkAccount extends TypertRemoteService {
       if (combined.aborted) throw combined.reason ?? this.signedOutError()
       if (result.data.defaultModelId !== null
         && !result.data.models.some(model => model.id === result.data.defaultModelId)) {
-        throw new UouoAccountError('Uouo Work returned a tenant default that is absent from its model catalog.', 'UOUO_RESPONSE_INVALID')
+        throw new UouoAccountError('Uouo.work returned a tenant default that is absent from its model catalog.', 'UOUO_RESPONSE_INVALID')
       }
       const catalog = {
         models: result.data.models.map(model => ({
@@ -2318,7 +2318,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   private modelCatalogRateLimitError(retryAfterMs: number): UouoAccountError {
     const seconds = Math.max(1, Math.ceil(retryAfterMs / 1_000))
     return new UouoAccountError(
-      `Uouo Work is temporarily rate-limiting tenant model loading. Retry in about ${seconds} seconds.`,
+      `Uouo.work is temporarily rate-limiting tenant model loading. Retry in about ${seconds} seconds.`,
       'UOUO_RATE_LIMITED', { retryAfterMs },
     )
   }
@@ -2330,7 +2330,7 @@ export class UouoWorkAccount extends TypertRemoteService {
       capabilityCatalogSchema,
     )
     if (response.data.tenantId !== tenantId) {
-      throw new UouoAccountError('Uouo Work returned a capability catalog for another tenant.', 'UOUO_RESPONSE_INVALID')
+      throw new UouoAccountError('Uouo.work returned a capability catalog for another tenant.', 'UOUO_RESPONSE_INVALID')
     }
     return {
       tenantId,
@@ -2409,7 +2409,7 @@ export class UouoWorkAccount extends TypertRemoteService {
 
   private async handleCallback(request: IncomingMessage, response: ServerResponse): Promise<void> {
     if (request.method !== 'GET') {
-      writeCallback(response, 400, 'No Uouo Work login is waiting.', this.callbackErrorOptions()); return
+      writeCallback(response, 400, 'No Uouo.work login is waiting.', this.callbackErrorOptions()); return
     }
     let callback: URL
     try { callback = new URL(request.url ?? '/', this.callbackUri()) }
@@ -2417,7 +2417,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     const state = callback.searchParams.get('state')
     const attempt = state === null ? undefined : this.loginAttempts.get(state)
     if (attempt === undefined || attempt.phase !== 'waiting') {
-      writeCallback(response, 400, 'No Uouo Work login is waiting.', this.callbackErrorOptions(attempt)); return
+      writeCallback(response, 400, 'No Uouo.work login is waiting.', this.callbackErrorOptions(attempt)); return
     }
     await this.withAccountKey(attempt.accountKey, async () => this.handleCallbackForAttempt(request, response, callback, attempt))
   }
@@ -2438,7 +2438,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     if (code === null || code.length === 0 || code.length > 4096
       || callback.searchParams.getAll('code').length !== 1 || callback.searchParams.has('error')) {
       attempt.phase = 'failed'
-      attempt.message = 'Uouo Work did not complete this login.'
+      attempt.message = 'Uouo.work did not complete this login.'
       if (attempt.purpose === 'browser') this.removeAttempt(attempt)
       this.changed()
       writeCallback(response, 400, attempt.message, this.callbackErrorOptions(attempt)); return
@@ -2452,12 +2452,12 @@ export class UouoWorkAccount extends TypertRemoteService {
         const browserReturnUrl = attempt.browserReturnUrl
         const userId = attempt.userId
         if (!completed || remoteConnection === undefined || browserReturnUrl === undefined || userId === undefined) {
-          writeCallback(response, 503, 'Uouo Work login could not be completed. Return to the Harness and try again.', this.callbackErrorOptions(attempt)); return
+          writeCallback(response, 503, 'Uouo.work login could not be completed. Return to the Harness and try again.', this.callbackErrorOptions(attempt)); return
         }
         if (!remoteConnection.completeExternalBrowserLogin({
           principal: { kind: 'uouowork-user', subject: userId }, request, response,
         })) {
-          writeCallback(response, 503, 'Uouo Work login could not be completed. Return to the Harness and try again.', this.callbackErrorOptions(attempt)); return
+          writeCallback(response, 503, 'Uouo.work login could not be completed. Return to the Harness and try again.', this.callbackErrorOptions(attempt)); return
         }
         response.writeHead(303, {
           'cache-control': 'no-store', 'location': browserReturnUrl, 'referrer-policy': 'no-referrer',
@@ -2466,20 +2466,20 @@ export class UouoWorkAccount extends TypertRemoteService {
       } catch (error) {
         this.failAttempt(attempt, error)
         this.cancelAttempt(attempt)
-        writeCallback(response, 400, 'Uouo Work login could not be completed. Return to the Harness and try again.', this.callbackErrorOptions(attempt))
+        writeCallback(response, 400, 'Uouo.work login could not be completed. Return to the Harness and try again.', this.callbackErrorOptions(attempt))
       }
       return
     }
     if (this.desktopCallback) {
       try {
         if (!await this.exchangeCode(attempt, code)) {
-          writeCallback(response, 503, 'Uouo Work login could not be completed. Return to Desktop and try again.', this.callbackErrorOptions(attempt))
+          writeCallback(response, 503, 'Uouo.work login could not be completed. Return to Desktop and try again.', this.callbackErrorOptions(attempt))
           return
         }
         writeDesktopAuthorizationCallback(response)
       } catch (error) {
         this.failAttempt(attempt, error)
-        writeCallback(response, 503, 'Uouo Work login could not be completed. Return to Desktop and try again.', this.callbackErrorOptions(attempt))
+        writeCallback(response, 503, 'Uouo.work login could not be completed. Return to Desktop and try again.', this.callbackErrorOptions(attempt))
       }
       return
     }
@@ -2521,12 +2521,12 @@ export class UouoWorkAccount extends TypertRemoteService {
   }
 
   private async handleBrowserLoginStart(request: IncomingMessage, response: ServerResponse): Promise<void> {
-    if (request.method !== 'GET') {  writeCallback(response, 405, 'Use a browser navigation to start Uouo Work login.', this.callbackErrorOptions(undefined, false)); return }
+    if (request.method !== 'GET') {  writeCallback(response, 405, 'Use a browser navigation to start Uouo.work login.', this.callbackErrorOptions(undefined, false)); return }
     let url: URL
     try { url = new URL(request.url ?? '/', this.callbackUri()) }
-    catch (_invalidUrl) {  writeCallback(response, 400, 'The Uouo Work login request is invalid.', this.callbackErrorOptions(undefined, false)); return }
+    catch (_invalidUrl) {  writeCallback(response, 400, 'The Uouo.work login request is invalid.', this.callbackErrorOptions(undefined, false)); return }
     if (url.pathname !== BROWSER_LOGIN_PATH || (url.search !== '' && !webAgentLaunch(url))) {
-      writeCallback(response, 400, 'The Uouo Work login request is invalid.', this.callbackErrorOptions(undefined, false)); return
+      writeCallback(response, 400, 'The Uouo.work login request is invalid.', this.callbackErrorOptions(undefined, false)); return
     }
     try {
       const tenantId = requestedWebAgentTenant(url)
@@ -2537,7 +2537,7 @@ export class UouoWorkAccount extends TypertRemoteService {
       response.end()
     } catch (error) {
       this.ctx.logger.warn(`uouowork-account: browser sign-in could not start (${errorName(error)})`)
-      writeCallback(response, 409, 'Uouo Work sign-in could not be started. Return to the Harness and try again.', this.callbackErrorOptions(undefined, false))
+      writeCallback(response, 409, 'Uouo.work sign-in could not be started. Return to the Harness and try again.', this.callbackErrorOptions(undefined, false))
     }
   }
 
@@ -2552,7 +2552,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     const expiresAt = Date.parse(exchange.data.expiresAt)
     if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
       await this.revokeAbandonedToken(token)
-      throw new UouoAccountError('Uouo Work returned an expired Platform session.', 'UOUO_RESPONSE_INVALID')
+      throw new UouoAccountError('Uouo.work returned an expired Platform session.', 'UOUO_RESPONSE_INVALID')
     }
     if (!this.isAttemptActive(attempt)) {
       await this.revokeAbandonedToken(token)
@@ -2579,7 +2579,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     const selectedTenantId = brandString<UouoTenantId>(exchange.data.tenantId)
     if (!tenants.some(tenant => tenant.tenantId === selectedTenantId)) {
       await this.revokeAbandonedToken(token)
-      throw new UouoAccountError('Uouo Work authorized a tenant that is not an active membership.', 'UOUO_RESPONSE_INVALID')
+      throw new UouoAccountError('Uouo.work authorized a tenant that is not an active membership.', 'UOUO_RESPONSE_INVALID')
     }
     const browserUserId = userIdFromAccountKey(attempt.accountKey)
     if (attempt.purpose !== 'browser' && browserUserId !== undefined && browserUserId !== user.id) {
@@ -2604,7 +2604,7 @@ export class UouoWorkAccount extends TypertRemoteService {
       }
       if (expiresAt <= Date.now()) {
         await this.revokeAbandonedToken(token)
-        throw new UouoAccountError('Uouo Work returned an expired Platform session.', 'UOUO_RESPONSE_INVALID')
+        throw new UouoAccountError('Uouo.work returned an expired Platform session.', 'UOUO_RESPONSE_INVALID')
       }
       const session: LoginSession = { token, expiresAt, user }
       try {
@@ -2671,7 +2671,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     if (!this.isAttemptActive(attempt)) return
     attempt.phase = 'failed'
     attempt.message = error instanceof UouoAccountError
-      ? error.message : 'Uouo Work could not finish login. Try again.'
+      ? error.message : 'Uouo.work could not finish login. Try again.'
     this.ctx.logger.warn(`uouowork-account: browser authorization or code exchange failed (${errorName(error)})`)
     this.changed()
   }
@@ -2754,7 +2754,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   private async bindUnboundSession(account: LoginSession, session: Session): Promise<void> {
     if (session.header.parentSession !== undefined || session.header.createdAt <= this.loginAt) throw this.unboundSessionError()
     const tenantId = this.activeTenantId
-    if (tenantId === null) throw new UouoAccountError('Select a Uouo Work tenant before choosing a model.', 'UOUO_TENANT_UNAVAILABLE')
+    if (tenantId === null) throw new UouoAccountError('Select a Uouo.work tenant before choosing a model.', 'UOUO_TENANT_UNAVAILABLE')
     const pending = this.unboundBindingClaims.get(session.id)
     if (pending !== undefined) {
       await pending
@@ -2797,7 +2797,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   /** Move a Session whose bound tenant is no longer active onto the current active tenant. */
   private async rebindSessionToActiveTenant(account: LoginSession, session: Session): Promise<void> {
     const tenantId = this.activeTenantId
-    if (tenantId === null) throw new UouoAccountError('Select a Uouo Work tenant before choosing a model.', 'UOUO_TENANT_UNAVAILABLE')
+    if (tenantId === null) throw new UouoAccountError('Select a Uouo.work tenant before choosing a model.', 'UOUO_TENANT_UNAVAILABLE')
     await this.rebindSessionToTenant(account, session, tenantId)
   }
 
@@ -2847,7 +2847,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     if (this.session !== account) throw this.signedOutError()
     const resolvedModelId = modelId === UOUO_TENANT_DEFAULT_MODEL_ID ? catalog.defaultModelId : modelId
     if (resolvedModelId === null) {
-      throw new UouoAccountError('The selected tenant has no default Uouo Work model configured.', 'UOUO_MODEL_DEFAULT_UNAVAILABLE')
+      throw new UouoAccountError('The selected tenant has no default Uouo.work model configured.', 'UOUO_MODEL_DEFAULT_UNAVAILABLE')
     }
     if (!catalog.models.some(model => model.id === resolvedModelId)) {
       throw new UouoAccountError('The selected model is not available in this tenant.', 'UOUO_MODEL_UNAVAILABLE')
@@ -2940,7 +2940,7 @@ export class UouoWorkAccount extends TypertRemoteService {
       response = await fetch(new URL(`${this.apiPathPrefix}${path}`, this.origin), { ...init, redirect: 'error' })
     } catch (error) {
       if (init.signal?.aborted) throw init.signal.reason ?? error
-      throw new UouoAccountError(`Uouo Work request failed at ${path}.`, 'UOUO_API_FAILED', { cause: error, transient: true })
+      throw new UouoAccountError(`Uouo.work request failed at ${path}.`, 'UOUO_API_FAILED', { cause: error, transient: true })
     }
     if (response.status === 401 && path !== '/api/v1/auth/harness/exchange') {
       const token = authorizationToken(init.headers)
@@ -2948,7 +2948,7 @@ export class UouoWorkAccount extends TypertRemoteService {
         this.expireSession(token)
         throw this.signedOutError()
       }
-      throw new UouoAccountError(`Uouo Work returned HTTP 401 at ${path}.`, 'UOUO_API_FAILED', { transient: true })
+      throw new UouoAccountError(`Uouo.work returned HTTP 401 at ${path}.`, 'UOUO_API_FAILED', { transient: true })
     }
     if (response.status === 409 && path.endsWith('/execute')) {
       throw new UouoAccountError('This capability requires an Agent confirmation flow.', 'UOUO_CAPABILITY_REQUIRES_AGENT_CONFIRMATION')
@@ -2963,7 +2963,7 @@ export class UouoWorkAccount extends TypertRemoteService {
         const delay = retryAfter === undefined ? '' : ` Retry in about ${Math.max(1, Math.ceil(retryAfter / 1_000))} seconds.`
         const detail = responseCode === undefined ? '' : ` (${responseCode})`
         throw new UouoAccountError(
-          `Uouo Work returned HTTP 429${detail} at ${path}.${delay}`,
+          `Uouo.work returned HTTP 429${detail} at ${path}.${delay}`,
           'UOUO_RATE_LIMITED', retryAfter === undefined ? undefined : { retryAfterMs: retryAfter },
         )
       }
@@ -2974,24 +2974,24 @@ export class UouoWorkAccount extends TypertRemoteService {
           : responseCode === 'TENANT_DIRECTORY_UNAVAILABLE'
             ? 'Check tenant directory availability and retry.'
             : responseCode === 'AI_SERVICE_CENTER_UNAVAILABLE'
-              ? 'Check the tenant model pool and Uouo Work API logs.'
-              : 'Retry later or check Uouo Work service logs.'
+              ? 'Check the tenant model pool and Uouo.work API logs.'
+              : 'Retry later or check Uouo.work service logs.'
         throw new UouoAccountError(
-          `Uouo Work could not load this tenant model catalog (HTTP 503${detail}). ${nextStep}`,
+          `Uouo.work could not load this tenant model catalog (HTTP 503${detail}). ${nextStep}`,
           'UOUO_API_FAILED',
           { transient: true },
         )
       }
       const detail = responseCode === undefined ? '' : ` (${responseCode})`
-      throw new UouoAccountError(`Uouo Work returned HTTP ${response.status}${detail} at ${path}.`, 'UOUO_API_FAILED', {
+      throw new UouoAccountError(`Uouo.work returned HTTP ${response.status}${detail} at ${path}.`, 'UOUO_API_FAILED', {
         transient: response.status >= 500 || response.status === 408,
       })
     }
     let payload: unknown
     try { payload = await response.json() }
-    catch (error) { throw new UouoAccountError(`Uouo Work returned invalid JSON at ${path}.`, 'UOUO_RESPONSE_INVALID', { cause: error }) }
+    catch (error) { throw new UouoAccountError(`Uouo.work returned invalid JSON at ${path}.`, 'UOUO_RESPONSE_INVALID', { cause: error }) }
     const parsed = schema.safeParse(payload)
-    if (!parsed.success) throw new UouoAccountError(`Uouo Work returned invalid data at ${path}.`, 'UOUO_RESPONSE_INVALID')
+    if (!parsed.success) throw new UouoAccountError(`Uouo.work returned invalid data at ${path}.`, 'UOUO_RESPONSE_INVALID')
     return parsed.data
   }
 
@@ -3087,7 +3087,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   private clearLocalSession(): void {
     if (this.expiryTimer !== undefined) clearTimeout(this.expiryTimer)
     this.expiryTimer = undefined
-    this.lifetime.abort(new UouoAccountError('The Uouo Work session ended.', 'UOUO_SIGN_IN_REQUIRED'))
+    this.lifetime.abort(new UouoAccountError('The Uouo.work session ended.', 'UOUO_SIGN_IN_REQUIRED'))
     for (const controller of this.activeCalls) controller.abort(this.signedOutError())
     this.activeCalls.clear()
     this.session = undefined
@@ -3193,7 +3193,7 @@ export class UouoWorkAccount extends TypertRemoteService {
     await this.enqueueCredentialWrite(async () => {
       await this.ctx.credentials.modifyRecord(this.sessionCredentialKey, () => Promise.resolve({ kind: 'grant', payload }))
     }).catch((error: unknown) => {
-      throw new UouoAccountError('Uouo Work session could not be saved. Check the local credential store and retry sign-in.',
+      throw new UouoAccountError('Uouo.work session could not be saved. Check the local credential store and retry sign-in.',
         'UOUO_CREDENTIAL_STORAGE_FAILED', { cause: error })
     })
   }
@@ -3207,7 +3207,7 @@ export class UouoWorkAccount extends TypertRemoteService {
       const payload = this.sessionCredentialPayload(session, tenants, activeTenantId)
       await this.ctx.credentials.modifyRecord(this.sessionCredentialKey, () => Promise.resolve({ kind: 'grant', payload }))
     }).catch((error: unknown) => {
-      throw new UouoAccountError('Uouo Work session could not be updated in the local credential store.',
+      throw new UouoAccountError('Uouo.work session could not be updated in the local credential store.',
         'UOUO_CREDENTIAL_STORAGE_FAILED', { cause: error })
     })
   }
@@ -3282,7 +3282,7 @@ export class UouoWorkAccount extends TypertRemoteService {
   private requireSession(): LoginSession {
     this.ensureOpen()
     const session = this.session
-    if (session === undefined) throw new UouoAccountError('Sign in to Uouo Work to use tenant models.', 'UOUO_SIGN_IN_REQUIRED')
+    if (session === undefined) throw new UouoAccountError('Sign in to Uouo.work to use tenant models.', 'UOUO_SIGN_IN_REQUIRED')
     if (session.expiresAt <= Date.now()) {
       this.expireSession(session.token)
       throw this.signedOutError()
@@ -3291,11 +3291,11 @@ export class UouoWorkAccount extends TypertRemoteService {
   }
 
   private ensureOpen(): void {
-    if (this.closed) throw new UouoAccountError('The Uouo Work account service is closed.', 'UOUO_CLOSED')
+    if (this.closed) throw new UouoAccountError('The Uouo.work account service is closed.', 'UOUO_CLOSED')
   }
 
   private signedOutError(): UouoAccountError {
-    return new UouoAccountError('The Uouo Work account is signed out. Sign in again to continue.', 'UOUO_SIGN_IN_REQUIRED')
+    return new UouoAccountError('The Uouo.work account is signed out. Sign in again to continue.', 'UOUO_SIGN_IN_REQUIRED')
   }
 
   private async loadLastLoginEmail(): Promise<string | undefined> {

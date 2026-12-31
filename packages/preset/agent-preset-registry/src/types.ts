@@ -12,6 +12,11 @@ export type BuiltInPresetCopyKey =
   | 'presetBusinessProductionName' | 'presetBusinessProductionDescription'
   | 'presetBusinessSupplyChainName' | 'presetBusinessSupplyChainDescription'
   | 'presetBusinessOperationsName' | 'presetBusinessOperationsDescription'
+  | 'presetBusinessWarehouseName' | 'presetBusinessWarehouseDescription'
+  | 'presetBusinessFinanceName' | 'presetBusinessFinanceDescription'
+  | 'presetBusinessProcurementName' | 'presetBusinessProcurementDescription'
+  | 'presetBusinessAdministrationName' | 'presetBusinessAdministrationDescription'
+  | 'presetBusinessHrName' | 'presetBusinessHrDescription'
 
 /** Preset roster fields needed to resolve display copy. */
 export interface PresetDisplaySource {

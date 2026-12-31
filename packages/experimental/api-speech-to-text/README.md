@@ -27,7 +27,7 @@ The `speech` Remote connects browser recordings to `ctx.speechToText`. It expose
 
 Compose with the speech Service Definition and Typert. `maxAudioBytes` and `maxDurationSeconds` limit accepted recordings. The browser UI mounts this package’s generated `/remote` contribution when enabled.
 
-Uouo Work browser calls require both the global endpoint grant and a required scope derived from the verified user and active tenant. `configure()` stores provider and language preferences in that account's Settings scope. Provider readiness and preparation remain shared Host state, so every admitted account sees the same provider roster and preparation task. Only the account and tenant that started a preparation task may cancel it; the Host owner may cancel any task.
+Uouo.work browser calls require both the global endpoint grant and a required scope derived from the verified user and active tenant. `configure()` stores provider and language preferences in that account's Settings scope. Provider readiness and preparation remain shared Host state, so every admitted account sees the same provider roster and preparation task. Only the account and tenant that started a preparation task may cancel it; the Host owner may cancel any task.
 
 A provider failure becomes `speech/transcription-failed`; when the provider throws `SpeechTranscriptionError`, the details carry its `SpeechFailureCode` as `code`, and `reason` keeps the Host diagnostic.
 

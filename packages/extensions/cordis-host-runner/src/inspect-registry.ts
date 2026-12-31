@@ -311,7 +311,7 @@ export class CordisInspectRegistryService extends Service {
   }
 }
 
-/** Clarify the common mistake of treating the Uouo Work capability provider as a Cordis inspect provider. */
+/** Clarify the common mistake of treating the Uouo.work capability provider as a Cordis inspect provider. */
 function uouoworkRedirectHint(providerId: string): string {
   return providerId === 'uouowork'
     ? '. Use the uouowork_capability tool with an exact capability ID (for example "uouowork.schedule.search") instead.'

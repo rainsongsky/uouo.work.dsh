@@ -564,6 +564,8 @@ interface LlmModelInfo {
   id: string
   /** Human-readable model name for selectors. */
   name: string
+  /** Whether this route is the provider default for the requested catalog scope; adapters may vary it by Session. */
+  isDefault?: boolean
   /** Optional user-facing distinction from otherwise similar models. */
   description?: string
   /** Accepted request modalities; absent means unknown, while an explicit omission is negative capability. */

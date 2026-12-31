@@ -498,8 +498,8 @@ it.each([['darwin', false], ['linux', false], ['win32', true]] as const)('starts
   state.accountListener!(signedOut)
   await vi.waitFor(() => { expect(state.messageBox).toHaveBeenCalledOnce() })
   expect(state.messageBox).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-    title: 'Could not clear Uouo Work sign-in data',
-    message: 'Desktop signed you out, but could not clear stored Uouo Work data. Restart Desktop before signing in again.',
+    title: 'Could not clear Uouo.work sign-in data',
+    message: 'Desktop signed you out, but could not clear stored Uouo.work data. Restart Desktop before signing in again.',
   }))
   expect(state.showWorkspace).toHaveBeenCalledOnce()
 

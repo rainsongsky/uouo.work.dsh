@@ -205,7 +205,7 @@ interface SettingsScopeStore {
   scopes: Record<string, Record<string, Record<string, unknown>>>
 }
 
-/** Account plugin capability used to resolve the active Uouo Work user and tenant. */
+/** Account plugin capability used to resolve the active Uouo.work user and tenant. */
 interface SettingsAccountProvider {
   activeOwnerScope(): { readonly userId: string; readonly tenantId: string | null; readonly origin: string } | undefined
   activeSettingsScope?(): { readonly userId: string; readonly tenantId: string | null; readonly origin: string } | undefined
@@ -645,7 +645,7 @@ export class SettingsForms extends Service {
     expected?: number, paths: readonly (readonly string[])[] = [],
   ): Promise<void> {
     const scope = this.currentScope()
-    if (scope.kind === 'none') throw new Error('Settings require an active Uouo Work account tenant')
+    if (scope.kind === 'none') throw new Error('Settings require an active Uouo.work account tenant')
     const entry = this.ownerContext.configEditor.entries().find(row => row.options.id === ns)
     const schema = entry === undefined ? undefined : this.schema(entry)
     if (entry === undefined || schema === undefined) throw new Error(`No configurable plugin entry "${ns}"`)

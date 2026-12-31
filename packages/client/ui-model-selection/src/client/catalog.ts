@@ -39,7 +39,7 @@ export class ModelCatalogDirectory {
   /**
    * @param ctx - the providing plugin's context, whose `remote.models`
    * namespace carries the Host-generation catalog.
-   * @param sessionId - the Session whose tenant selects Uouo Work models.
+   * @param sessionId - the Session whose tenant selects Uouo.work models.
    */
   constructor(private readonly ctx: ClientContext, private readonly sessionId: SessionId) {}
 

@@ -21,7 +21,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map(ctx => ctx.fiber.dispose()))
 })
 
-describe('Uouo Work access roles', () => {
+describe('Uouo.work access roles', () => {
   it('binds only Workspaces owned by the verified account, origin, and active tenant', () => {
     const userId = brandString<WorkspaceOwnerId>('user-2')
     const tenantId = brandString<WorkspaceOwnerTenantId>('tenant-a')

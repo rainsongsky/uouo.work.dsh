@@ -1,4 +1,9 @@
-/** Probe whether an Office mode URL can be reached before navigating away from Agent mode. */
+/**
+ * Probe whether an Office mode URL can be reached before navigating away from Agent mode.
+ * @param url - Office destination to probe.
+ * @param timeoutMs - maximum wait for the service response.
+ * @returns whether the service is reachable within the timeout.
+ */
 export async function probeServiceUrl(url: string, timeoutMs = 4000): Promise<boolean> {
   let probeUrl: string
   try {

@@ -1,0 +1,46 @@
+name: uouowork-dsh
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  dsh:
+    image: ${DSH_IMAGE:-uouo-work/deepseek-harness}:${DSH_VERSION:-0.3.0-rc.4}
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+    environment:
+      UOUOWORK_ORIGIN: ${UOUOWORK_ORIGIN:?set UOUOWORK_ORIGIN}
+      DSH_PUBLIC_URL: ${DSH_PUBLIC_URL:?set DSH_PUBLIC_URL}
+      DSH_HOME: /var/lib/dsh
+      DSH_WORKSPACE: /workspace
+      DSH_PORT: "3080"
+    expose: ["3080"]
+    volumes:
+      - dsh_home:/var/lib/dsh
+      - dsh_workspace:/workspace
+    networks: [edge]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, "-e", "const a=Object.values(require('node:os').networkInterfaces()).flat().find(x=>!x.internal&&(x.family==='IPv4'||x.family===4));fetch('http://'+a.address+':3080/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      start_period: 45s
+      retries: 5
+    logging: *default-logging
+
+volumes:
+  dsh_home:
+  dsh_workspace:
+
+networks:
+  edge:
+    external: true
+    name: uouo-edge

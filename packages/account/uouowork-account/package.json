@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-uouowork-account",
-  "description": "Host-only Uouo Work account and tenant model service",
+  "description": "Host-only Uouo.work account and tenant model service",
   "version": "0.2.3-alpha.2",
   "publishConfig": { "access": "public" },
   "repository": {

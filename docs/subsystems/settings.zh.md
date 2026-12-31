@@ -16,7 +16,7 @@
 
 ## 模型目录
 
-`ModelCatalog` 是 `models/catalog` 返回的 Host generation 模型目录：它携带部署默认值、可路由 provider id、成功的 provider 分组与相互隔离的 provider 失败。它不由某个 Session 派生，因此与 Session projection 分开保存。
+`ModelCatalog` 是 `models/catalog` 返回的模型目录：全局请求使用部署默认值，Session 请求可使用提供方报告的 Session 默认值；目录还携带可路由 provider id、成功的 provider 分组与相互隔离的 provider 失败。Session 默认值来自该 Session 的提供方目录，用户保存的选择仍记录在 Session projection 中。
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
@@ -42,7 +42,7 @@ Global model selection API over the LLM registry and the configured Agent defaul
 
 /**
  * Describe currently routable models for a global or Session-bound selector.
- * @param request - optional Session whose immutable tenant supplies Uouo Work models.
+ * @param request - optional Session whose immutable tenant supplies Uouo.work models.
  * @returns provider-grouped models, the deployment default, and isolated provider failures.
  */
 @Remote({ resources: { session: request => request?.sessionId } }) catalog(request?: ModelCatalogRequest): Promise<ModelCatalog>

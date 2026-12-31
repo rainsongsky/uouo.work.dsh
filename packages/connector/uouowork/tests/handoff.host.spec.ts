@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toTaskHandoffResult } from '../src/handoff.ts'
 
-describe('Uouo Work Task handoff result', () => {
+describe('Uouo.work Task handoff result', () => {
   it('directs a draft Task to the existing user-controlled Agent flow', () => {
     expect(toTaskHandoffResult({ taskId: 'a4b760dd-e108-4253-aac9-f142b903a810', title: 'Review inventory',
       status: 'draft', createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z', domain: 'supply_chain' }, 'https://uouo.example')).toEqual({
@@ -9,7 +9,7 @@ describe('Uouo Work Task handoff result', () => {
       createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z',
       taskUrl: 'https://uouo.example/agent?taskId=a4b760dd-e108-4253-aac9-f142b903a810&source=harness',
       activity: null,
-      nextStep: 'Open this draft in Uouo Work and start it through the existing Agent task flow.',
+      nextStep: 'Open this draft in Uouo.work and start it through the existing Agent task flow.',
     })
   })
 
@@ -25,7 +25,7 @@ describe('Uouo Work Task handoff result', () => {
     expect(result.nextStep).toContain('cannot approve it')
   })
 
-  it('directs action approvals to the Uouo Work confirmation flow', () => {
+  it('directs action approvals to the Uouo.work confirmation flow', () => {
     const result = toTaskHandoffResult({ taskId: 'a4b760dd-e108-4253-aac9-f142b903a810', title: 'Send supplier message',
       status: 'waiting_approval', createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:05:00.000Z',
       plan: { version: 3, status: 'approved', stepCount: 4 }, runStatus: 'waiting_approval',

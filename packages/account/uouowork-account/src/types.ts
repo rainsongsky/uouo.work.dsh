@@ -1,16 +1,16 @@
-/** Uouo Work identity and tenant values shared with Host consumers. */
+/** Uouo.work identity and tenant values shared with Host consumers. */
 
 import type { Branded } from '@deepseek-ai/dsh-brand'
 import type { TypertResource } from '@deepseek-ai/dsh-typert-protocol'
 
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface TypertResourceMap {
-    /** One active Uouo Work tenant for one user and issuing origin. */
+    /** One active Uouo.work tenant for one user and issuing origin. */
     uouoworkAccountScope: TypertResource<UouoAccountScopeId>
   }
 
   interface RemoteErrorDetailsMap {
-    /** A profile photo request failed in the account service or Uouo Work API. */
+    /** A profile photo request failed in the account service or Uouo.work API. */
     'uouowork-account/avatar-failed': {
       readonly operation: 'read' | 'write'
       readonly reason: string
@@ -24,24 +24,24 @@ export type UouoJsonValue = string | number | boolean | null | UouoJsonValue[] |
 /** JSON object with recursively validated values. */
 export interface UouoJsonObject { [key: string]: UouoJsonValue }
 
-/** Opaque account identifier returned by Uouo Work. */
+/** Opaque account identifier returned by Uouo.work. */
 export type UouoUserId = Branded<'UouoUserId'>
-/** Opaque tenant identifier returned by Uouo Work. */
+/** Opaque tenant identifier returned by Uouo.work. */
 export type UouoTenantId = Branded<'UouoTenantId'>
-/** Canonical identity of one Uouo Work user, tenant, and issuing origin. */
+/** Canonical identity of one Uouo.work user, tenant, and issuing origin. */
 export type UouoAccountScopeId = Branded<'UouoAccountScopeId'>
 /** Local identifier for one browser authorization attempt. */
 export type UouoLoginAttemptId = Branded<'UouoLoginAttemptId'>
 /** Opaque ID of one account and tenant Host connection. */
 export type UouoHostConnectionId = Branded<'UouoHostConnectionId'>
 
-/** Fixed Uouo Work page target opened by account or Agent mode navigation. */
+/** Fixed Uouo.work page target opened by account or Agent mode navigation. */
 export type UouoWorkPage = 'messages' | 'settings' | 'profile' | 'admin' | 'agent'
 
-/** Agent implementation configured for one Uouo Work tenant. */
+/** Agent implementation configured for one Uouo.work tenant. */
 export type UouoAgentModeRuntime = 'uouo_work_native' | 'deepseek_harness'
 
-/** Account display preferences supported by both Uouo Work and the Harness menu. */
+/** Account display preferences supported by both Uouo.work and the Harness menu. */
 export interface UouoAccountPreferences {
   readonly displayLanguage?: 'en-US' | 'zh-CN' | undefined
   readonly themeMode?: 'system' | 'light' | 'dark' | undefined
@@ -80,7 +80,7 @@ export interface UouoUser {
 export interface UouoTenant {
   readonly tenantId: UouoTenantId
   readonly name: string
-  /** Platform slug used to identify the tenant in Uouo Work. */
+  /** Platform slug used to identify the tenant in Uouo.work. */
   readonly tenantSlug?: string
   /** Current user's membership role reported by the tenant directory. */
   readonly role?: string
@@ -110,7 +110,7 @@ export interface UouoLoginRequest {
   readonly redirectUri: string
 }
 
-/** Short-lived, single-use grant used to establish the matching Uouo Work session in Desktop Office. */
+/** Short-lived, single-use grant used to establish the matching Uouo.work session in Desktop Office. */
 export interface UouoOfficeSessionHandoff {
   readonly ticket: string
   readonly verifier: string
@@ -171,7 +171,7 @@ export interface UouoCapability {
 /** Skill-like item attached to one or more tenant capabilities. */
 export interface UouoSkill {
   readonly id: string
-  readonly kind: 'skill' | 'expert' | 'plugin'
+  readonly kind: 'skill' | 'expert' | 'plugin' | 'copilot'
   readonly version: string
   readonly name: string
   readonly description: string
@@ -203,10 +203,10 @@ export interface UouoCapabilityCatalog {
   readonly skills: readonly UouoSkill[]
 }
 
-/** Supported business domains for a Harness handoff to an existing Uouo Work Task. */
+/** Supported business domains for a Harness handoff to an existing Uouo.work Task. */
 export type UouoTaskDomain = 'schedule' | 'meeting' | 'message' | 'group' | 'workflow' | 'product' | 'partner' | 'supply_chain'
 
-/** Approval metadata exposed without the private contents of a Uouo Work plan. */
+/** Approval metadata exposed without the private contents of a Uouo.work plan. */
 export interface UouoTaskPlanStatus {
   readonly version: number
   readonly status: 'proposed' | 'approved' | 'rejected' | 'superseded'
@@ -242,7 +242,7 @@ export interface UouoAgentTaskSummary {
   readonly activity?: UouoTaskActivity
 }
 
-/** Safe scenario-specific supply-chain facts and workflow status returned by Uouo Work. */
+/** Safe scenario-specific supply-chain facts and workflow status returned by Uouo.work. */
 export interface UouoSupplyChainFacts {
   readonly scenario: 'inventory_replenishment' | 'inventory_transfer' | 'procurement'
   readonly source: 'live_replenishment_facts' | 'live_transfer_facts' | 'recorded_procurement_plan'
@@ -271,7 +271,7 @@ export interface UouoSupplyChainReceiptSummary {
   readonly reviewStatus: 'pending_review' | 'needs_evidence' | 'verified' | 'rejected' | null
 }
 
-/** Safe supply-chain record linked to one owned Uouo Work Task. */
+/** Safe supply-chain record linked to one owned Uouo.work Task. */
 export interface UouoSupplyChainRecordSummary {
   readonly id: string
   readonly scenario: 'inventory_replenishment' | 'inventory_transfer' | 'procurement'
@@ -287,7 +287,7 @@ export interface UouoSupplyChainRecordSummary {
   readonly updatedAt: string
 }
 
-/** Deterministic supply-chain decision proposal recorded by Uouo Work for review. */
+/** Deterministic supply-chain decision proposal recorded by Uouo.work for review. */
 export interface UouoSupplyChainDecisionSummary {
   readonly decisionEventId: string
   readonly type: 'decision.proposed' | 'decision.revised'
@@ -300,7 +300,7 @@ export interface UouoSupplyChainDecisionSummary {
   readonly reviewRequired: true
 }
 
-/** Deterministic two-location transfer proposal recorded by Uouo Work for review. */
+/** Deterministic two-location transfer proposal recorded by Uouo.work for review. */
 export interface UouoSupplyChainTransferProposal {
   readonly record: {
     readonly id: string
@@ -324,7 +324,7 @@ export interface UouoSupplyChainTransferProposal {
   }
 }
 
-/** Bounded status projection for an approved Uouo Work transfer submission or reconciliation. */
+/** Bounded status projection for an approved Uouo.work transfer submission or reconciliation. */
 export interface UouoSupplyChainTransferExecution {
   readonly action: 'submit' | 'reconcile'
   readonly status: string
@@ -336,7 +336,7 @@ export interface UouoSupplyChainTransferExecution {
   readonly reviewRequired: false
 }
 
-/** Bounded status projection for an approved Uouo Work procurement submission or reconciliation. */
+/** Bounded status projection for an approved Uouo.work procurement submission or reconciliation. */
 export interface UouoSupplyChainProcurementExecution {
   readonly action: 'submit' | 'reconcile'
   readonly status: string
@@ -348,7 +348,7 @@ export interface UouoSupplyChainProcurementExecution {
   readonly reviewRequired: false
 }
 
-/** Safe summary of a user-reported manual action awaiting Uouo Work evidence review. */
+/** Safe summary of a user-reported manual action awaiting Uouo.work evidence review. */
 export interface UouoSupplyChainExecutionReceipt {
   readonly receiptId: string
   readonly decisionEventId: string
@@ -489,7 +489,7 @@ export interface UouoInternalProductSearchRecord {
   readonly unit: string
 }
 
-/** Directly executable Uouo Work capability identifiers carried in capability results. */
+/** Directly executable Uouo.work capability identifiers carried in capability results. */
 export type UouoDirectWriteCapabilityId =
   | 'platform.schedule.create' | 'platform.schedule.update' | 'business.schedules.cancel'
   | 'product.create' | 'business.products.update' | 'business.products.archive'

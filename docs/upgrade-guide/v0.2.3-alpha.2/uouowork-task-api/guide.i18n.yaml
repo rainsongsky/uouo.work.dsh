@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/uouowork-task-api/guide.md
 /:
-  en: 987900209d304dfc
-  zh: 2908b9dcb10ba6df
+  en: b6aa9bd9a038f3a0
+  zh: e4d0ce2abeb4b234
 /uouo-work-harness-task-handoff-api:
-  en: 48c82ca518936919
-  zh: 43d00872b7620d6e
+  en: e46de493d89c1f7b
+  zh: 9d72368bfd1afc93
 /uouo-work-harness-task-handoff-api/change:
-  en: 1aa7b083ecc691f9
-  zh: bcbde6b12ef1eee2
+  en: 3603076b4cc03b52
+  zh: 3c71d36cff3d90d6
 /uouo-work-harness-task-handoff-api/migration:
   en: 83c648f127cb3088
   zh: c5440e063011de81

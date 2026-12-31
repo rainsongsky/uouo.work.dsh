@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/llm/llm-uouowork/README.md
 /:
-  en: b66ba0ef41a0e031
-  zh: f7cb14ff92d960ec
+  en: d34625e80c5cd376
+  zh: 6cedd1078e14f368
 /deepseek-ai-dsh-llm-uouowork:
   en: 2e9d1b7deda6fabe
   zh: e522b39925c46621
@@ -15,8 +15,8 @@
   en: 2e89ddb1e73218cb
   zh: 8a6bc778724bb498
 /deepseek-ai-dsh-llm-uouowork/use-this-package:
-  en: 0ab6e1b6c02872c8
-  zh: b27d1121375d6a34
+  en: 9e1071f2e4135b5b
+  zh: eba10acc9d18f996
 /deepseek-ai-dsh-llm-uouowork/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90

@@ -33,8 +33,8 @@
     "kind": "chunks",
     "chunks": [
       { "type": "block-start", "index": 0, "blockType": "text" },
-      { "type": "text-delta", "index": 0, "text": "The transfer facts were evaluated at 00:04 UTC, but source inventory is missing and the recorded decision is stale. The Uouo Work Task still awaits plan approval; review it there because Harness cannot approve it." },
-      { "type": "block-end", "index": 0, "block": { "type": "text", "text": "The transfer facts were evaluated at 00:04 UTC, but source inventory is missing and the recorded decision is stale. The Uouo Work Task still awaits plan approval; review it there because Harness cannot approve it." } },
+      { "type": "text-delta", "index": 0, "text": "The transfer facts were evaluated at 00:04 UTC, but source inventory is missing and the recorded decision is stale. The Uouo.work Task still awaits plan approval; review it there because Harness cannot approve it." },
+      { "type": "block-end", "index": 0, "block": { "type": "text", "text": "The transfer facts were evaluated at 00:04 UTC, but source inventory is missing and the recorded decision is stale. The Uouo.work Task still awaits plan approval; review it there because Harness cannot approve it." } },
       { "type": "usage", "usage": { "inputTokens": 270, "outputTokens": 44 } },
       { "type": "finish", "reason": { "kind": "stop" } }
     ]

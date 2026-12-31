@@ -20,6 +20,11 @@ describe('preset display copy', () => {
     ['business-sales', 'presetBusinessSalesName', 'presetBusinessSalesDescription'],
     ['business-production', 'presetBusinessProductionName', 'presetBusinessProductionDescription'],
     ['business-supply-chain', 'presetBusinessSupplyChainName', 'presetBusinessSupplyChainDescription'],
+    ['business-warehouse', 'presetBusinessWarehouseName', 'presetBusinessWarehouseDescription'],
+    ['business-finance', 'presetBusinessFinanceName', 'presetBusinessFinanceDescription'],
+    ['business-procurement', 'presetBusinessProcurementName', 'presetBusinessProcurementDescription'],
+    ['business-administration', 'presetBusinessAdministrationName', 'presetBusinessAdministrationDescription'],
+    ['business-hr', 'presetBusinessHrName', 'presetBusinessHrDescription'],
     ['business-operations', 'presetBusinessOperationsName', 'presetBusinessOperationsDescription'],
   ] as const)('localizes the shipped %s preset in English, Chinese, and Japanese', (id, nameKey, descriptionKey) => {
     const preset = { id }
@@ -32,7 +37,7 @@ describe('preset display copy', () => {
       .toEqual({ name: ja[nameKey], description: ja[descriptionKey] })
   })
 
-  it('describes direct Uouo Work Skill capability execution for all four business copilots', () => {
+  it('describes direct Uouo.work Skill capability execution for all four business copilots', () => {
     for (const key of [
       'presetBusinessSalesDescription', 'presetBusinessProductionDescription',
       'presetBusinessSupplyChainDescription', 'presetBusinessOperationsDescription',

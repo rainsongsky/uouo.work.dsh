@@ -17,7 +17,7 @@ const baseSkill = {
   instructions: 'Read products.', instructionsAvailable: true, capabilityIds: [],
 }
 
-describe('Uouo Work capability catalog protocol', () => {
+describe('Uouo.work capability catalog protocol', () => {
   it('accepts older catalog payloads without business-domain metadata', () => {
     const parsed = capabilityCatalogSchema.parse(capabilityCatalog(baseSkill))
     expect(parsed.data.skills[0]?.businessDomains).toBeUndefined()
@@ -28,6 +28,13 @@ describe('Uouo Work capability catalog protocol', () => {
       ...baseSkill, businessDomains: ['product', 'future-domain'],
     }))
     expect(parsed.data.skills[0]?.businessDomains).toEqual(['product', 'future-domain'])
+  })
+
+  it('accepts published copilot templates in the skill catalog without rejecting the directory', () => {
+    const parsed = capabilityCatalogSchema.parse(capabilityCatalog({
+      ...baseSkill, id: 'tenant-copilot-template', kind: 'copilot',
+    }))
+    expect(parsed.data.skills[0]?.kind).toBe('copilot')
   })
 
   it('validates direct write capability results and rejects non-direct capabilities', () => {
@@ -112,7 +119,7 @@ describe('OAuth callback failure page', () => {
 
   it('renders a readable failure page with return and sign-in actions', () => {
     const response = responseStub()
-    writeCallback(response, 400, 'Uouo Work login could not be completed. Return to the Harness and try again.', {
+    writeCallback(response, 400, 'Uouo.work login could not be completed. Return to the Harness and try again.', {
       returnUrl: 'https://dev.uouo.work:3080/?dsh_client=1&dsh_surface=web',
       retryUrl: 'https://dev.uouo.work:3080/uouo/oauth/start?dsh_client=1&dsh_surface=web',
     })
@@ -129,13 +136,13 @@ describe('OAuth callback failure page', () => {
     expect(html).toContain('返回并重试')
     expect(html).toContain('href="https://dev.uouo.work:3080/uouo/oauth/start?dsh_client=1&amp;dsh_surface=web"')
     expect(html).toContain('重新登录')
-    expect(html).toContain('Uouo Work login could not be completed.')
+    expect(html).toContain('Uouo.work login could not be completed.')
     expect(html).toContain('role="dialog"')
   })
 
   it('maps expired and unverified callbacks to specific copy and escapes details', () => {
     const expired = responseStub()
-    writeCallback(expired, 400, 'No Uouo Work login is waiting.', { returnUrl: 'https://dev.uouo.work:3080/' })
+    writeCallback(expired, 400, 'No Uouo.work login is waiting.', { returnUrl: 'https://dev.uouo.work:3080/' })
     const expiredHtml = String((expired.end as ReturnType<typeof vi.fn>).mock.calls[0]?.[0])
     expect(expiredHtml).toContain('登录请求已失效')
     expect(expiredHtml).toContain('返回并重试')
@@ -179,7 +186,7 @@ describe('Direct ERP capabilities in the Harness Session', () => {
       'inventory.stock.search', 'master.customer.search', 'reporting.sales.summary.read',
       'crm.activity.list', 'sales.order.search', 'procurement.order.read',
     ]
-    const writeIds = [...DIRECT_HARNESS_CONFIRMATION_CAPABILITY_IDS].filter(id => !id.startsWith('uouowork.'))
+    const writeIds = [...DIRECT_HARNESS_CONFIRMATION_CAPABILITY_IDS].filter(id => !id.startsWith('uouowork.') && !id.includes(':'))
     expect(writeIds.length).toBe(19)
     for (const id of [...readIds, ...writeIds]) {
       expect(DIRECT_EXECUTABLE_CAPABILITY_IDS.has(id), id).toBe(true)
@@ -187,6 +194,11 @@ describe('Direct ERP capabilities in the Harness Session', () => {
     }
     expect(DIRECT_EXECUTABLE_CAPABILITY_IDS.has('uouowork.crm.activity_create')).toBe(true)
     expect(DIRECT_EXECUTABLE_CAPABILITY_IDS.has('uouowork.inventory.stock_search')).toBe(true)
+    expect(DIRECT_EXECUTABLE_CAPABILITY_IDS.has('inventory:stock:search')).toBe(true)
+    expect(DIRECT_EXECUTABLE_CAPABILITY_IDS.has('crm:activity:create')).toBe(true)
+    expect(normalizeCapabilityId('inventory:stock:search')).toBe('inventory.stock.search')
+    expect(normalizeCapabilityId('inventory:delivery.draft:prepare')).toBe('inventory.delivery.draft.prepare')
+    expect(DIRECT_HARNESS_CONFIRMATION_CAPABILITY_IDS.has('inventory:delivery.draft:prepare')).toBe(true)
     for (const id of writeIds) {
       expect(DIRECT_WRITE_CAPABILITY_IDS.has(id), id).toBe(true)
     }

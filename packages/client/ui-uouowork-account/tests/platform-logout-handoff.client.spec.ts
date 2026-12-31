@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import { buildPlatformLogoutUrl, tryDesktopUouoLogout } from '../src/client/logout-handoff.ts'
 
-describe('Uouo Work browser logout handoff', () => {
-  it('navigates to Uouo Work login with the logout signal', () => {
+describe('Uouo.work browser logout handoff', () => {
+  it('navigates to Uouo.work login with the logout signal', () => {
     expect(buildPlatformLogoutUrl('https://dev.uouo.work:5174')).toBe(
       'https://dev.uouo.work:5174/login?dsh_logout=1',
     )
   })
 
-  it('preserves the signed-in email for the Uouo Work login page', () => {
+  it('preserves the signed-in email for the Uouo.work login page', () => {
     const url = new URL(buildPlatformLogoutUrl('https://dev.uouo.work:5174', 'u1+test@uouo.work'))
 
     expect(url.pathname).toBe('/login')

@@ -1,4 +1,4 @@
-/** Tenant AI Service Center provider for the Uouo Work account. */
+/** Tenant AI Service Center provider for the Uouo.work account. */
 
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
@@ -53,8 +53,12 @@ class UouoWorkAdapter extends LlmAdapter {
       ? await this.account.listModels()
       : await this.account.listModelsForSelection(sessionId)
     return catalog.models.map(model => model.id === catalog.defaultModelId
-      ? modelInfo(provider, model, UOUO_TENANT_DEFAULT_MODEL_ID, model.displayName, {
-        text: { en: 'Enterprise default', zh: '企业默认' }, tone: 'neutral',
+      ? modelInfo(provider, model, {
+        id: UOUO_TENANT_DEFAULT_MODEL_ID,
+        isDefault: true,
+        badge: {
+          text: { en: 'Enterprise default', zh: '企业默认' }, tone: 'neutral',
+        },
       })
       : modelInfo(provider, model))
   }
@@ -66,7 +70,7 @@ class UouoWorkAdapter extends LlmAdapter {
     sessionId?: GenerateOptions['sessionId'],
   ): Promise<boolean> {
     if (provider !== PROVIDER) return false
-    if (sessionId === undefined) throw new LlmError('Uouo Work model selection requires a Session.', 'INVALID_REQUEST')
+    if (sessionId === undefined) throw new LlmError('Uouo.work model selection requires a Session.', 'INVALID_REQUEST')
     return this.account.bindSessionForModelSelection(sessionId, model)
   }
 
@@ -82,14 +86,16 @@ class UouoWorkAdapter extends LlmAdapter {
       : await this.account.listModelsForSelection(sessionId, signal)
     const resolvedModelId = modelId === UOUO_TENANT_DEFAULT_MODEL_ID ? catalog.defaultModelId : modelId
     if (resolvedModelId === null) {
-      throw new LlmError('The current tenant has no default Uouo Work model configured.', 'UNKNOWN_MODEL')
+      throw new LlmError('The current tenant has no default Uouo.work model configured.', 'UNKNOWN_MODEL')
     }
     const model = catalog.models.find(entry => entry.id === resolvedModelId)
     if (model === undefined) return { provider, id: modelId, name: modelId, inputModalities: ['text'] }
     return {
       ...modelInfo(
-        provider, model, modelId,
-        modelId === UOUO_TENANT_DEFAULT_MODEL_ID ? `${model.displayName} (tenant default)` : model.displayName,
+        provider, model, {
+          id: modelId,
+          name: modelId === UOUO_TENANT_DEFAULT_MODEL_ID ? `${model.displayName} (tenant default)` : model.displayName,
+        },
       ),
       ...model.contextTokens === undefined ? {} : { context: { contextWindow: model.contextTokens } },
       ...model.maxOutputTokens === undefined ? {} : { defaultMaxTokens: model.maxOutputTokens },
@@ -117,9 +123,9 @@ class UouoWorkAdapter extends LlmAdapter {
    */
   override async *stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     const sessionId = options.sessionId
-    if (sessionId === undefined) throw new LlmError('Uouo Work requests require a tenant-bound Session.', 'INVALID_REQUEST')
+    if (sessionId === undefined) throw new LlmError('Uouo.work requests require a tenant-bound Session.', 'INVALID_REQUEST')
     if (options.messages.length > MAX_MESSAGES) {
-      throw new LlmError(`Uouo Work accepts at most ${MAX_MESSAGES} messages per request.`, 'INVALID_REQUEST')
+      throw new LlmError(`Uouo.work accepts at most ${MAX_MESSAGES} messages per request.`, 'INVALID_REQUEST')
     }
     const messages = await projectMessages(options, this.attachments)
     const request: UouoCompletionRequest = {
@@ -154,7 +160,7 @@ class UouoWorkAdapter extends LlmAdapter {
           ...(error.retryAfterMs === undefined ? {} : { providerRetryAfterMs: error.retryAfterMs }),
         }, { cause: error })
       }
-      throw new LlmError('Uouo Work model request failed.', 'TRANSPORT', { cause: error })
+      throw new LlmError('Uouo.work model request failed.', 'TRANSPORT', { cause: error })
     }
 
     let index = 0
@@ -184,7 +190,7 @@ class UouoWorkAdapter extends LlmAdapter {
         },
       }
     }
-    if (index === 0) throw new LlmError('Uouo Work returned an empty model response.', 'EMPTY_RESPONSE')
+    if (index === 0) throw new LlmError('Uouo.work returned an empty model response.', 'EMPTY_RESPONSE')
     yield { type: 'finish', reason: { kind: (completion.toolCalls?.length ?? 0) > 0 ? 'tool-calls' : 'stop' } }
   }
 
@@ -197,15 +203,19 @@ class UouoWorkAdapter extends LlmAdapter {
 function modelInfo(
   provider: string,
   model: UouoModel,
-  id: string = model.id,
-  name: string = model.displayName,
-  badge?: LlmModelInfo['badge'],
+  options: {
+    readonly id?: string
+    readonly name?: string
+    readonly isDefault?: boolean
+    readonly badge?: LlmModelInfo['badge']
+  } = {},
 ): LlmModelInfo {
   return {
-    provider, id, name,
+    provider, id: options.id ?? model.id, name: options.name ?? model.displayName,
     description: model.providerType,
     inputModalities: model.supportsVision ? ['text', 'image'] : ['text'],
-    ...(badge === undefined ? {} : { badge }),
+    ...options.isDefault === true ? { isDefault: true } : {},
+    ...options.badge === undefined ? {} : { badge: options.badge },
   }
 }
 
@@ -225,16 +235,16 @@ async function projectMessages(options: GenerateOptions, attachments: Attachment
             parts.push({ type: 'text', text: offloadedImageText(block.attachment) })
           } else {
             if (!IMAGE_MEDIA_TYPES.has(block.attachment.mediaType)) {
-              throw new LlmError('Uouo Work vision requests accept PNG, JPEG, and WebP images.', 'UNSUPPORTED_CONTENT')
+              throw new LlmError('Uouo.work vision requests accept PNG, JPEG, and WebP images.', 'UNSUPPORTED_CONTENT')
             }
             const stored = await attachments.readImage(block.attachment, options.signal)
             if (!IMAGE_MEDIA_TYPES.has(stored.ref.mediaType)) {
-              throw new LlmError('The normalized image format is not supported by Uouo Work vision.', 'UNSUPPORTED_CONTENT')
+              throw new LlmError('The normalized image format is not supported by Uouo.work vision.', 'UNSUPPORTED_CONTENT')
             }
             const prefix = `data:${stored.ref.mediaType};base64,`
             const dataUrlLength = prefix.length + 4 * Math.ceil(stored.data.byteLength / 3)
             if (dataUrlLength > MAX_IMAGE_DATA_URL_LENGTH) {
-              throw new LlmError('This image is too large for the Uouo Work vision endpoint.', 'UNSUPPORTED_CONTENT')
+              throw new LlmError('This image is too large for the Uouo.work vision endpoint.', 'UNSUPPORTED_CONTENT')
             }
             const encoded = Buffer.from(stored.data).toString('base64')
             parts.push({ type: 'image_url', image_url: { url: `${prefix}${encoded}` } })
@@ -259,7 +269,7 @@ async function projectMessages(options: GenerateOptions, attachments: Attachment
     }
     const textOnlyRole = message.role === 'system' || message.role === 'developer'
     if (textOnlyRole && parts.some(part => part.type !== 'text')) {
-      throw new LlmError('Uouo Work system and developer messages accept text content only.', 'UNSUPPORTED_CONTENT')
+      throw new LlmError('Uouo.work system and developer messages accept text content only.', 'UNSUPPORTED_CONTENT')
     }
     const content = textOnlyRole
       ? parts.flatMap(part => typeof part.text === 'string' && part.text !== '' ? [part.text] : []).join('\n\n')
@@ -287,29 +297,29 @@ function assertRequestLimits(request: UouoCompletionRequest): void {
   for (const message of request.messages) {
     if (typeof message.content === 'string') {
       if (message.content.length > MAX_TEXT_LENGTH) {
-        throw new LlmError(`Uouo Work accepts text fields up to ${MAX_TEXT_LENGTH} characters.`, 'INVALID_REQUEST')
+        throw new LlmError(`Uouo.work accepts text fields up to ${MAX_TEXT_LENGTH} characters.`, 'INVALID_REQUEST')
       }
       if (message.role === 'system' || message.role === 'developer') addSystemContent(message.content)
     } else {
       for (const part of message.content) {
         if (part.type === 'text' && typeof part.text === 'string' && part.text.length > MAX_TEXT_LENGTH) {
-          throw new LlmError(`Uouo Work accepts text fields up to ${MAX_TEXT_LENGTH} characters.`, 'INVALID_REQUEST')
+          throw new LlmError(`Uouo.work accepts text fields up to ${MAX_TEXT_LENGTH} characters.`, 'INVALID_REQUEST')
         }
       }
     }
     for (const toolCall of message.tool_calls ?? []) {
       if (toolCall.function.arguments.length > MAX_TEXT_LENGTH) {
-        throw new LlmError(`Uouo Work accepts text fields up to ${MAX_TEXT_LENGTH} characters.`, 'INVALID_REQUEST')
+        throw new LlmError(`Uouo.work accepts text fields up to ${MAX_TEXT_LENGTH} characters.`, 'INVALID_REQUEST')
       }
     }
   }
   for (const tool of request.tools ?? []) {
     if (tool.function.description.length > MAX_TOOL_DESCRIPTION_LENGTH) {
-      throw new LlmError('Uouo Work accepts tool descriptions up to 20,000 characters.', 'INVALID_REQUEST')
+      throw new LlmError('Uouo.work accepts tool descriptions up to 20,000 characters.', 'INVALID_REQUEST')
     }
   }
   if (modelSystemLength > MAX_TEXT_LENGTH) {
-    throw new LlmError(`Uouo Work accepts combined system instructions up to ${MAX_TEXT_LENGTH} characters.`, 'INVALID_REQUEST')
+    throw new LlmError(`Uouo.work accepts combined system instructions up to ${MAX_TEXT_LENGTH} characters.`, 'INVALID_REQUEST')
   }
 }
 

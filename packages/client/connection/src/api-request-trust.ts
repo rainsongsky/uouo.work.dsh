@@ -132,7 +132,7 @@ function isCrossSiteRootNavigation(request: ConnectionTrustRequest): boolean {
     if (url.pathname !== '/') return false
     if (url.search === '') return true
 
-    // Uouo Work's deep link selects the initial Web tenant and may identify a message-handoff opener.
+    // Uouo.work's deep link selects the initial Web tenant and may identify a message-handoff opener.
     // In particular, do not admit the root Token exchange query cross-site.
     const allowedKeys = new Set(['dsh_client', 'dsh_surface', 'tenant_id', 'uouo_handoff_origin'])
     for (const key of url.searchParams.keys()) {

@@ -27,7 +27,7 @@ export interface AccountMenuInjected {
   }
   /** Whether the Desktop mode and authorization bridge is present. */
   isDesktop: boolean
-  /** Begin account authorization and send the Uouo Work login URL to the reserved browser tab.
+  /** Begin account authorization and send the Uouo.work login URL to the reserved browser tab.
    * @param openBrowser - navigate an already opened tab to the login page.
    */
   requestLogin: (openBrowser: (url: string) => void) => Promise<void>
@@ -37,16 +37,16 @@ export interface AccountMenuInjected {
   reopenAuthorization: () => Promise<void>
   /** @param tenantId - active tenant ID from the current account snapshot. */
   switchTenant: (tenantId: UouoTenantId) => Promise<void>
-  /** End the unified Uouo Work session across the app. */
+  /** End the unified Uouo.work session across the app. */
   logout: () => Promise<void>
   /** Open the Desktop Office mode, optionally with a topbar action ready. */
   openOffice: (action?: UouoOfficeAction) => Promise<string | undefined>
-  /** Open a fixed Uouo Work page in Desktop, or return its browser URL.
-   * @param page - fixed Uouo Work menu destination.
+  /** Open a fixed Uouo.work page in Desktop, or return its browser URL.
+   * @param page - fixed Uouo.work menu destination.
    * @returns undefined after Desktop navigation, or the same-origin browser URL.
    */
   openPlatformPage?: (page: UouoWorkPage) => Promise<string | undefined>
-  /** Refresh display language and theme from the signed-in Uouo Work account. */
+  /** Refresh display language and theme from the signed-in Uouo.work account. */
   refreshPreferences?: () => Promise<void>
   /**
    * Save or clear the current user's local profile photo override.
@@ -163,7 +163,7 @@ function localeDisplayLabel(id: string, fallback: string, chinese: string, engli
   return fallback
 }
 
-/** @param props - topbar width, account state and Uouo Work actions. @returns the account menu and sign-in dialog. */
+/** @param props - topbar width, account state and Uouo.work actions. @returns the account menu and sign-in dialog. */
 export function AccountMenu({
   compact, useAccount, useLocale, usePreferences, isDesktop, requestLogin, cancelLogin, reopenAuthorization, logout,
   saveAvatar, openPlatformPage, refreshPreferences, setLocale, setTheme, unreadCount = 0, t,
@@ -704,7 +704,7 @@ function StatusGlyph({ icon }: { icon: StatusOption['icon'] }) {
   </svg>
 }
 
-/** Render the sanitized Matrix username as the Uouo Work account handle. */
+/** Render the sanitized Matrix username as the Uouo.work account handle. */
 function matrixHandle(username: string): string {
   const handle = username.startsWith('@') ? username : `@${username}`
   return handle.includes(':') ? handle : `${handle}:uouo.work`

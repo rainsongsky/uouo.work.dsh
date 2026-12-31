@@ -497,7 +497,7 @@
     # AI Service Center proxy through llm-uouowork.
     # searchBaseURL / searchApiKeyEnv (fetch* for Fetch) pin one capability to
     # its own endpoint and key instead. Legacy Messages search uses the official
-    # DeepSeek API key; account login is owned by the Uouo Work profile.
+    # DeepSeek API key; account login is owned by the Uouo.work profile.
     # Anonymous fetch accepts only public
     # HTTP(S) destinations, resolves and validates every destination, and pins
     # every actual connection. This composition gives web_search 60s whichever

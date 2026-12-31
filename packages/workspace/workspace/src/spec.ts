@@ -24,11 +24,11 @@ const sessionId = z.string().transform(value => brandString<SessionId>(value))
 export const workspaceRecord = z.object({
   path: z.string(),
   title: z.string(),
-  /** Verified Uouo Work user who created this Workspace, absent for Host-owned and legacy records. */
+  /** Verified Uouo.work user who created this Workspace, absent for Host-owned and legacy records. */
   ownerUserId: z.string().min(1).transform(value => brandString<WorkspaceOwnerId>(value)).optional(),
   /** Active tenant that owns this Workspace; absent on Host-owned and tenantless legacy records. */
   ownerTenantId: z.string().min(1).transform(value => brandString<WorkspaceOwnerTenantId>(value)).optional(),
-  /** Uouo Work origin that issued the account identity; absent on Host-owned and tenantless legacy records. */
+  /** Uouo.work origin that issued the account identity; absent on Host-owned and tenantless legacy records. */
   ownerOrigin: z.url().optional(),
   sessionIds: z.array(sessionId),
   createdAt: z.string(),

@@ -18,7 +18,7 @@ describe('presetDisplayText', () => {
   })
 
   it('resolves each business role preset through its localized copy keys', () => {
-    for (const id of ['business-sales', 'business-production', 'business-supply-chain', 'business-operations']) {
+    for (const id of ['business-sales', 'business-production', 'business-supply-chain', 'business-warehouse', 'business-finance', 'business-procurement', 'business-administration', 'business-hr', 'business-operations']) {
       const key = id.split('-').map(part => `${part[0]!.toUpperCase()}${part.slice(1)}`).join('')
       expect(presetDisplayText({ id }, t)).toEqual({
         name: `t:preset${key}Name`,

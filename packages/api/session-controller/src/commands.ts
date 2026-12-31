@@ -313,7 +313,7 @@ export class SessionCommandController {
       })
       await this.ctx.agents.createFromData(child, {
         mode: 'create',
-        agentOptions: this.agents.agentOptions(),
+        agentOptions: await this.agents.agentOptions(childId),
         setup: async (agentCtx, agent) => {
           await chosen.beforePresetMount?.(agentCtx, agent)
           await composition.setup(agentCtx, agent)

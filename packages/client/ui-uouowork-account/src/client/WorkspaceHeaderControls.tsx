@@ -235,6 +235,7 @@ export function WorkspaceHeaderControls({
           })}
         </div>}
       </Menu>}
+      {signedIn && <span className={css.groupDivider} aria-hidden="true" />}
       <div className={css.modeSwitch} role="group" aria-label={`${t('currentMode')}: ${t('agentMode')}`}>
         <Tooltip label={t('switchToOffice')} side="bottom" portal>
           <button type="button" className={css.officeButton} aria-label={t('switchToOffice')} disabled={busy} onClick={switchToOffice}>

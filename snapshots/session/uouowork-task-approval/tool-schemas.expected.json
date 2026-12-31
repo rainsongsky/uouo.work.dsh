@@ -415,7 +415,7 @@
     },
     {
       "name": "uouowork_capability",
-      "description": "Run one available, read-only Uouo Work tenant capability for the current Harness task. Writes and actions requiring approval are rejected and must use the Uouo Work Agent confirmation flow.",
+      "description": "Run one available, read-only Uouo.work tenant capability for the current Harness task. Writes and actions requiring approval are rejected and must use the Uouo.work Agent confirmation flow.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -425,7 +425,7 @@
           },
           "input": {
             "type": "object",
-            "description": "Capability-specific JSON input validated by Uouo Work.",
+            "description": "Capability-specific JSON input validated by Uouo.work.",
             "additionalProperties": true
           }
         },
@@ -437,13 +437,13 @@
     },
     {
       "name": "uouowork_supply_chain_decision",
-      "description": "Record or refresh Uouo Work’s deterministic replenishment decision proposal for an owned Task record. The proposal remains unapproved and must be reviewed in Uouo Work; this tool cannot approve or execute it.",
+      "description": "Record or refresh Uouo.work’s deterministic replenishment decision proposal for an owned Task record. The proposal remains unapproved and must be reviewed in Uouo.work; this tool cannot approve or execute it.",
       "parameters": {
         "type": "object",
         "properties": {
           "task_id": {
             "type": "string",
-            "description": "Owned Uouo Work Task identifier."
+            "description": "Owned Uouo.work Task identifier."
           },
           "record_id": {
             "type": "string",
@@ -462,13 +462,13 @@
     },
     {
       "name": "uouowork_supply_chain_facts",
-      "description": "Read Uouo Work facts or a recorded plan for an owned supply-chain Task record. Replenishment includes current inventory, demand, inbound supply, supplier terms, and logistics exceptions classified as source-reported delay, elapsed confirmed ETA, or elapsed unconfirmed ETA; none alone establishes a customer SLA breach. Transfer returns current two-location facts and deterministic calculations; procurement returns its recorded plan and linked approval/receipt status, not current inventory. Preserve missing, stale, conflict, and synthetic states.",
+      "description": "Read Uouo.work facts or a recorded plan for an owned supply-chain Task record. Replenishment includes current inventory, demand, inbound supply, supplier terms, and logistics exceptions classified as source-reported delay, elapsed confirmed ETA, or elapsed unconfirmed ETA; none alone establishes a customer SLA breach. Transfer returns current two-location facts and deterministic calculations; procurement returns its recorded plan and linked approval/receipt status, not current inventory. Preserve missing, stale, conflict, and synthetic states.",
       "parameters": {
         "type": "object",
         "properties": {
           "task_id": {
             "type": "string",
-            "description": "Owned Uouo Work Task identifier."
+            "description": "Owned Uouo.work Task identifier."
           },
           "record_id": {
             "type": "string",
@@ -483,7 +483,7 @@
     },
     {
       "name": "uouowork_supply_chain_procurement_execute",
-      "description": "Submit an already prepared Uouo Work procurement draft only after its linked Workflow approved the current decision, or reconcile an unknown result with the original idempotency key. It cannot create a draft, approve, or repeat a submission.",
+      "description": "Submit an already prepared Uouo.work procurement draft only after its linked Workflow approved the current decision, or reconcile an unknown result with the original idempotency key. It cannot create a draft, approve, or repeat a submission.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -526,7 +526,7 @@
     },
     {
       "name": "uouowork_supply_chain_procurement_plan",
-      "description": "Create a review-required procurement proposal from the latest fresh replenishment decision and the supplier selection already saved in Uouo Work. It does not create an RFQ, purchase order, or external draft.",
+      "description": "Create a review-required procurement proposal from the latest fresh replenishment decision and the supplier selection already saved in Uouo.work. It does not create an RFQ, purchase order, or external draft.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -558,7 +558,7 @@
     },
     {
       "name": "uouowork_supply_chain_receipt_report",
-      "description": "Record a manual supply-chain action the user says is already complete, with their external reference and evidence reference. Uouo Work rechecks the current approved decision and facts, then creates a pending-review receipt; this tool never performs the external action or verifies evidence itself.",
+      "description": "Record a manual supply-chain action the user says is already complete, with their external reference and evidence reference. Uouo.work rechecks the current approved decision and facts, then creates a pending-review receipt; this tool never performs the external action or verifies evidence itself.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -605,13 +605,13 @@
     },
     {
       "name": "uouowork_supply_chain_record_create",
-      "description": "Create or reuse an owned replenishment analysis record linked to a Uouo Work Task. Uouo Work validates the Task and active product variant; the tool does not invent facts or create an external order.",
+      "description": "Create or reuse an owned replenishment analysis record linked to a Uouo.work Task. Uouo.work validates the Task and active product variant; the tool does not invent facts or create an external order.",
       "parameters": {
         "type": "object",
         "properties": {
           "task_id": {
             "type": "string",
-            "description": "Owned Uouo Work Task identifier."
+            "description": "Owned Uouo.work Task identifier."
           },
           "title": {
             "type": "string",
@@ -645,13 +645,13 @@
     },
     {
       "name": "uouowork_supply_chain_records",
-      "description": "List safe replenishment, transfer, and procurement analysis records attached to an owned Uouo Work Task. The list is task-scoped and contains no workflow or execution events.",
+      "description": "List safe replenishment, transfer, and procurement analysis records attached to an owned Uouo.work Task. The list is task-scoped and contains no workflow or execution events.",
       "parameters": {
         "type": "object",
         "properties": {
           "task_id": {
             "type": "string",
-            "description": "Owned Uouo Work Task identifier."
+            "description": "Owned Uouo.work Task identifier."
           }
         },
         "required": [
@@ -661,7 +661,7 @@
     },
     {
       "name": "uouowork_supply_chain_transfer_execute",
-      "description": "Submit an already prepared Uouo Work transfer only after its linked Workflow has approved the current decision, or reconcile an unknown result with the original idempotency key. It cannot create a draft, approve, or repeat a submission.",
+      "description": "Submit an already prepared Uouo.work transfer only after its linked Workflow has approved the current decision, or reconcile an unknown result with the original idempotency key. It cannot create a draft, approve, or repeat a submission.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -704,13 +704,13 @@
     },
     {
       "name": "uouowork_supply_chain_transfer_plan",
-      "description": "Record Uouo Work’s deterministic inventory transfer proposal using current source and destination facts. It remains unapproved and must be reviewed in Uouo Work; this tool cannot approve or execute the transfer.",
+      "description": "Record Uouo.work’s deterministic inventory transfer proposal using current source and destination facts. It remains unapproved and must be reviewed in Uouo.work; this tool cannot approve or execute the transfer.",
       "parameters": {
         "type": "object",
         "properties": {
           "task_id": {
             "type": "string",
-            "description": "Owned Uouo Work Task identifier."
+            "description": "Owned Uouo.work Task identifier."
           },
           "sku": {
             "type": "string"
@@ -756,13 +756,13 @@
     },
     {
       "name": "uouowork_task_continue",
-      "description": "Send a source-free user message to an owned Uouo Work Task. The Host fixes Agent mode and request_approval policy; this tool cannot approve plans or skip Uouo Work confirmations.",
+      "description": "Send a source-free user message to an owned Uouo.work Task. The Host fixes Agent mode and request_approval policy; this tool cannot approve plans or skip Uouo.work confirmations.",
       "parameters": {
         "type": "object",
         "properties": {
           "task_id": {
             "type": "string",
-            "description": "The Uouo Work Task ID returned by uouowork_task_handoff."
+            "description": "The Uouo.work Task ID returned by uouowork_task_handoff."
           },
           "message": {
             "type": "string",
@@ -777,7 +777,7 @@
     },
     {
       "name": "uouowork_task_handoff",
-      "description": "Create an idempotent draft Task in Uouo Work. Use uouowork_task_continue after the user asks to start or continue its work; the Host uses Uouo Work Agent with per-action approval required.",
+      "description": "Create an idempotent draft Task in Uouo.work. Use uouowork_task_continue after the user asks to start or continue its work; the Host uses Uouo.work Agent with per-action approval required.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -801,7 +801,7 @@
           },
           "goal": {
             "type": "string",
-            "description": "User goal to review and start in Uouo Work."
+            "description": "User goal to review and start in Uouo.work."
           }
         },
         "required": [
@@ -812,13 +812,13 @@
     },
     {
       "name": "uouowork_task_status",
-      "description": "Read the server-owned status of a Uouo Work Task previously handed off in this Harness Session.",
+      "description": "Read the server-owned status of a Uouo.work Task previously handed off in this Harness Session.",
       "parameters": {
         "type": "object",
         "properties": {
           "task_id": {
             "type": "string",
-            "description": "The Uouo Work Task ID returned by uouowork_task_handoff."
+            "description": "The Uouo.work Task ID returned by uouowork_task_handoff."
           }
         },
         "required": [

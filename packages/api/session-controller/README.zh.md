@@ -41,7 +41,7 @@ Client journal 在发布 follow 快照、live entry 或历史页之前验证当�
 
 每个 Remote 端点都受访问控制：principal 不是 owner 的 Peer 只有在本次调用访问的每个资源上，该 principal kind 在 [`dsh-api-remote-access`](../remote-access/README.zh.md) 中的 policy 都有某个 binding 授予列出该 action 的 role 时，才能调用该端点。控制器注入 `remoteAccess`，并经 `typert.resources` 为 `session` 资源种类登记备用 resolver；Session Controller 的每个会话级 RPC 与 stream 另行显式声明 `session` reader。`create` 读取可选的 `request.sessionId`：省略时访问 `global`，指明时需要该 Session 的访问权。命令（`selectModel`、`rename`、`fork`、`prompt`、`attachment`、`updateQueue`、`cancel`）、投影与状态读写及订阅、`wait` 都读取 `request.sessionId`。`events`、`observeEvent` 和 `follow` 从 `request.address` 读取普通 Session id 或 subagent child id；父会话的访问权不会自动覆盖子会话，除非 policy 明确授予。`session/list`、`session/search` 与 `session/control` 在操作前不读取 Session id，需要 `global` role；之后通过 `ctx.remoteAccess.allows()` 按同一 action 过滤每一行、命中、基线投影与投影帧，因此这些 action 也必须列在每个可见 Session 的 `session` role 中。搜索会继续分页到收集满获准结果上限，因此 `hasMore` 只计入获准命中。Owner 结果不过滤。`session/prompt` 在 Remote 方法内构造持久的 `user-rpc` 消息 source，且只为非 owner 调用方记录经 `principalOf(this.ctx.invocation)` 读取的 `principal`；不带 `principal` 的 source 属于 owner。
 
-经验证的 Uouo Work 身份创建顶层 Session 时必须指定其拥有的 Workspace。Account 插件会在返回前，将 Session 与 Uouo 用户、部署来源和当前租户持久绑定；fork 出来的 Session 继承该绑定。用户的列表和搜索只包含 RemoteAccess 允许且绑定到当前账号及租户的 Session。已有 Host 所有及旧 Session 仍归 Host 所有。原始文件上传携带目标 Session id，并使用 `session/uploadFileBinary` 权限；用户通过 `/api/file` 读取的文件路径必须位于其自有 Workspace 内。
+经验证的 Uouo.work 身份创建顶层 Session 时必须指定其拥有的 Workspace。Account 插件会在返回前，将 Session 与 Uouo 用户、部署来源和当前租户持久绑定；fork 出来的 Session 继承该绑定。用户的列表和搜索只包含 RemoteAccess 允许且绑定到当前账号及租户的 Session。已有 Host 所有及旧 Session 仍归 Host 所有。原始文件上传携带目标 Session id，并使用 `session/uploadFileBinary` 权限；用户通过 `/api/file` 读取的文件路径必须位于其自有 Workspace 内。
 
 `events` 从一个持久切点读取一页时间正序的记录，返回记录、`hasMore` 和包含末项的 `cursor`；省略 `throughSeq` 时选取观察到的日志末尾。`events`、`observeEvent` 和 `follow` 接收 Address，投影和状态操作接收 Session ID。分页读取与 Follow 开场会校验传入的 Address。纯 `observeEvent` 和 `observeProjections` 订阅既不获取 Observation，也不确认实体存在：其 `ready` 帧不携带快照游标。
 
@@ -51,11 +51,11 @@ Host 仅在配置的工作时间片耗尽时，于完整条目之间让出事件
 
 部署策略可通过 `api-session/list-visible` waterfall 过滤列表、内容搜索和实时新增通知中的 Session。可见范围变化时，`sessions.refresh({ replaceCatalog: true })` 会先清除旧 Client 目录，再读取新范围；在新范围成功完成首次拉取前，列表阶段会回到 pending，因此过渡期间的空目录不会被视为该范围内没有 Session。
 
-安装 Uouo Work 账号服务时，Session 列表、搜索和控制流会先等待已保存账号凭据及持久化 Session 归属关系恢复完成，再判断可见性和资源访问权限。归属表仍在加载时，不会被当作成功返回的空目录。
+安装 Uouo.work 账号服务时，Session 列表、搜索和控制流会先等待已保存账号凭据及持久化 Session 归属关系恢复完成，再判断可见性和资源访问权限。归属表仍在加载时，不会被当作成功返回的空目录。
 
 Client 列表行和驻留 Session 使用当前 `sessionListMetadata` 投影纠正过期的空白会话提示；最近活动时间取摘要时间戳与投影中最后一次用户提示词时间的较晚值。当 SessionManager 在列表行到达前创建实例时，会使用已保留的该 Session 元数据对账空白状态。因此，即使旧列表响应仍将已有对话标为空白，新会话操作也不会复用已经打开过的对话。
 
-`session.create` 返回一个用于新对话的 Session，响应指明实际使用的 Session。请求指明的 `sessionId` 在满足以下条件时被复用：仍为空白（尚未开始任何轮次）、属于请求的目录、是请求的工作区中未归档的成员，且未被其他写者占用；活动 Session 原地复用，持久化 Session 被恢复并持续持有其写锁。被复用的 Session 运行请求的 `agentPreset`，请求未指明时运行配置的默认 preset：不解析它记录的 preset，变更在 Agent 发布前记录为 `agent-preset/selected`。指明的 Session 若已开始、不满足工作区归属，或被其他写者占用，则保持不变，改为新建 Session。没有对应已存储 Session 的 `sessionId` 成为新 Session 的标识。指明其他目录中的 Session 返回 `session/conflict`，指明由 subagent 路由拥有的 Session 返回 `session/agent-busy`，无法绑定到当前 Uouo Work 账号的 Session 返回 `session/account-unbound`；这些检查先于 preset 解析。Client 可在最后一种情况下不再指明该 Session，重试创建当前账号拥有的新 Session。记录目录的符号链接写法指向同一目录。指明同一标识的创建请求按到达顺序执行，preset 解析也包含在内，每个响应报告其自身请求完成时该 Session 运行的 preset。`session.list` 根据缓存元数据列出持久化空白会话，不打开冷日志正文。
+`session.create` 返回一个用于新对话的 Session，响应指明实际使用的 Session。请求指明的 `sessionId` 在满足以下条件时被复用：仍为空白（尚未开始任何轮次）、属于请求的目录、是请求的工作区中未归档的成员，且未被其他写者占用；活动 Session 原地复用，持久化 Session 被恢复并持续持有其写锁。被复用的 Session 运行请求的 `agentPreset`，请求未指明时运行配置的默认 preset：不解析它记录的 preset，变更在 Agent 发布前记录为 `agent-preset/selected`。指明的 Session 若已开始、不满足工作区归属，或被其他写者占用，则保持不变，改为新建 Session。没有对应已存储 Session 的 `sessionId` 成为新 Session 的标识。指明其他目录中的 Session 返回 `session/conflict`，指明由 subagent 路由拥有的 Session 返回 `session/agent-busy`，无法绑定到当前 Uouo.work 账号的 Session 返回 `session/account-unbound`；这些检查先于 preset 解析。Client 可在最后一种情况下不再指明该 Session，重试创建当前账号拥有的新 Session。记录目录的符号链接写法指向同一目录。指明同一标识的创建请求按到达顺序执行，preset 解析也包含在内，每个响应报告其自身请求完成时该 Session 运行的 preset。`session.list` 根据缓存元数据列出持久化空白会话，不打开冷日志正文。
 
 Client 列表刷新保留未变化的行对象，并在顺序和值均相同时复用条目数组。每行的 `retainedBy` 包含正数的本地引用来源计数，Host 元数据刷新不能覆盖它们。缓存成员检查使用每次刷新构建的 ID 集合，因此对账成本随当前列表和保留缓存的规模线性增长。 Host 摘要更新会替换运行状态与 Agent 可用性；本地 create/fork 响应只补充已有行缺失的元数据。普通 Session 被移除后，仅在目录仍有子项时保留其投影 store。
 
@@ -102,11 +102,11 @@ Client 的首次 `follow`、重连首屏与 `loadOlder()` 至少请求 50 条以
 <a id="session-media-references"></a>
 ## 会话媒体引用
 
-当 `connection`、`fs` 与 `attachments` 均被组合时，`SessionMediaReferences` 在鉴权 `connection.fetch` 通道上挂载 `GET|HEAD /api/file?path=<绝对路径>`。Host owner 请求遵循组合的文件系统访问策略。Uouo Work 用户只能读取其自有 Workspace 内的文件；控制器会解析每个目标路径，并检查它是否位于这些 Workspace 目录中。`mime-types` 提供响应类型，未知扩展名使用 `application/octet-stream`。GET 复用 `readBytes` 执行读取前及读取中的字节限制；HEAD 只读取元数据。所有文件均使用 `ctx.attachments.imageLimits.maxImageBytes`（通常为 50 MiB）；超过此上限返回 413。`v` 参数与文件当前 `ctx.fs` 版本不同（包括没有该参数）的请求，会收到 `private, no-store` 的 302，跳转到只含 `path` 与当前 `v` 的同一路由；版本化响应为 `private, max-age=31536000, immutable`，因此浏览器在文件变化前复用缓存内容，私有文件内容可能进入浏览器磁盘缓存。响应包含完整文件，忽略 Range，并携带 `nosniff` 与沙箱 CSP，使直接打开的 HTML/SVG 无法以 API 源身份执行脚本。客户端重写位于 `ui-chat`（`AssistantMarkdown`）；音视频文件响应已可用，Markdown 音视频播放器节点仍是独立工作。
+当 `connection`、`fs` 与 `attachments` 均被组合时，`SessionMediaReferences` 在鉴权 `connection.fetch` 通道上挂载 `GET|HEAD /api/file?path=<绝对路径>`。Host owner 请求遵循组合的文件系统访问策略。Uouo.work 用户只能读取其自有 Workspace 内的文件；控制器会解析每个目标路径，并检查它是否位于这些 Workspace 目录中。`mime-types` 提供响应类型，未知扩展名使用 `application/octet-stream`。GET 复用 `readBytes` 执行读取前及读取中的字节限制；HEAD 只读取元数据。所有文件均使用 `ctx.attachments.imageLimits.maxImageBytes`（通常为 50 MiB）；超过此上限返回 413。`v` 参数与文件当前 `ctx.fs` 版本不同（包括没有该参数）的请求，会收到 `private, no-store` 的 302，跳转到只含 `path` 与当前 `v` 的同一路由；版本化响应为 `private, max-age=31536000, immutable`，因此浏览器在文件变化前复用缓存内容，私有文件内容可能进入浏览器磁盘缓存。响应包含完整文件，忽略 Range，并携带 `nosniff` 与沙箱 CSP，使直接打开的 HTML/SVG 无法以 API 源身份执行脚本。客户端重写位于 `ui-chat`（`AssistantMarkdown`）；音视频文件响应已可用，Markdown 音视频播放器节点仍是独立工作。
 
 GUI 模型选择要求确切提供方／模型对出现在可用目录中；不可用的选择以 `session/model-unavailable` 拒绝。路由校验通过后，Session Controller 会先请所选提供方适配器提交其拥有的 Session 状态，再记录选择。提示词准入保留已保存的路由，不按目录可用性阻断发送，由请求执行报告凭据缺失或模型不可用。可用性变化不会替换模型或改写会话选择。
 
-`selectModel` 成功返回表示会话模型选择已记录，不等待默认 profile 设置保存。循环注册该投影；变更从下一个步骤开始生效，已准备的步骤保留捕获的选择。默认设置在后台按提交顺序保存；保存失败会记录警告，并保留会话选择。尚未记录选择或请求的会话通过 `AgentOptions` 的动态访问器读取最近一次成功保存的默认值。显式选择即使与默认值相同也会记录。省略推理强度会清除显式强度，让每次请求使用适配器默认值。
+`selectModel` 成功返回表示会话模型选择已记录，不等待非租户默认 profile 设置保存。循环注册该投影；变更从下一个步骤开始生效，已准备的步骤保留捕获的选择。非租户默认设置在后台按提交顺序保存；保存失败会记录警告，并保留会话选择。尚未记录选择或请求的会话优先使用提供方报告的 Session 默认值；没有该值时，通过 `AgentOptions` 的动态访问器读取最近一次成功保存的部署默认值。显式选择即使与默认值相同也会记录。省略推理强度会清除显式强度，让每次请求使用适配器默认值。
 
 -----
 

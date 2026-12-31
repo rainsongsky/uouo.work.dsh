@@ -1,4 +1,4 @@
-/** Block the Web workspace until its Host-owned Uouo Work account is signed in, except during sign-out navigation. */
+/** Block the Web workspace until its Host-owned Uouo.work account is signed in, except during sign-out navigation. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Modal, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
@@ -7,15 +7,15 @@ import type { UouoAccountUiState } from './account-ui.ts'
 import { createUouoLoginPageUrl } from './uouo-login-url.ts'
 import css from './WebLoginGate.module.css'
 
-/** Account actions and state supplied by the Uouo Work account plugin. */
+/** Account actions and state supplied by the Uouo.work account plugin. */
 export interface UouoWebLoginGateInjected {
   /** Reactive account status used to hold or release the workspace. */
   hooks: { account: ObservableSnapshot<UouoAccountUiState> }
   /** True when the Desktop carrier owns the separate welcome and login flow. */
   isDesktop: boolean
-  /** True when the Web workspace was launched from Uouo Work Agent mode and can silently re-authorize. */
+  /** True when the Web workspace was launched from Uouo.work Agent mode and can silently re-authorize. */
   autoRecover?: boolean
-  /** @param openBrowser - redirects a tab opened by the initiating user gesture to Uouo Work sign-in. */
+  /** @param openBrowser - redirects a tab opened by the initiating user gesture to Uouo.work sign-in. */
   requestLogin: (openBrowser: (url: string) => void) => Promise<void>
   /** Cancel the active Host-owned authorization attempt. */
   cancelLogin: () => Promise<void>
@@ -29,7 +29,7 @@ export type UouoWebLoginGateProps = PropsRuntime<'shell.overlay'>
 const AUTO_RECOVERY_KEY = 'uouo.dshWebAutoRecover'
 
 /** Render a neutral blocker while the Web account loads, then a sign-in dialog for confirmed signed-out accounts.
- * Suppress the dialog while Web sign-out is navigating to Uouo Work.
+ * Suppress the dialog while Web sign-out is navigating to Uouo.work.
  * @param props - account state, login actions, and localized copy.
  * @returns null for Desktop, signed-in Web accounts, or pending sign-out; otherwise a blocking account loader or sign-in dialog.
  */

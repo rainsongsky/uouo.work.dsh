@@ -2728,6 +2728,11 @@ export interface Config {
    * over plain HTTP.
    */
   tls?: TlsConfig
+  /**
+   * Optional second plain-HTTP listener on `127.0.0.1`, serving the same routes.
+   * Use it when a remote HTTPS listener also needs a local OAuth callback.
+   */
+  loopbackHttpPort?: number
   /** Response compression for socket-backed HTTP requests. @default 'none' */
   compression?: 'none' | 'gzip'
   /** Gzip DEFLATE level from 0 through 9. @default 1 */
@@ -6245,12 +6250,14 @@ export interface Config {
 - `source`: [`packages/account/uouowork-account/src/index.ts`](../packages/account/uouowork-account/src/index.ts)
 
 ```ts config-catalog
-/** Deployment origin and deadline for the Uouo Work Platform API. */
+/** Deployment origin and deadline for the Uouo.work Platform API. */
 export interface Config {
-  /** HTTPS Uouo Work origin hosting the authorize page and API; defaults to production, while dev/test deployments use `https://dev.uouo.work`. */
+  /** HTTPS Uouo.work origin hosting the authorize page and API; defaults to production, while dev/test deployments use `https://dev.uouo.work`. */
   uouoOrigin?: string
   /** Advertised Web root used to build the OAuth callback URI; omitted for Desktop's loopback callback. */
   callbackBaseUrl?: string
+  /** Render the Desktop client handoff prompt after exchanging an OAuth code, even when `callbackBaseUrl` is set. */
+  desktopCallback?: boolean
   /** Path prefix for Platform API requests behind a local proxy; Office navigation uses the configured origin root. */
   apiPathPrefix?: string
   /** Permit HTTP only for a loopback development origin. */
@@ -6623,7 +6630,7 @@ export interface Config {
 | `@deepseek-ai/dsh-authorization` | `credentials` | [`packages/credentials/authorization/src/index.ts`](../packages/credentials/authorization/src/index.ts) |
 | `@deepseek-ai/dsh-browser-use` | — | [`packages/browser-use/browser-use/src/index.ts`](../packages/browser-use/browser-use/src/index.ts) |
 | `@deepseek-ai/dsh-client-config` | — | [`packages/client/config/src/index.ts`](../packages/client/config/src/index.ts) |
-| `@deepseek-ai/dsh-client-file-upload` | `agents` · `attachments` · `commands` · `connection` | [`packages/client/file-upload/src/index.ts`](../packages/client/file-upload/src/index.ts) |
+| `@deepseek-ai/dsh-client-file-upload` | `agents` · `attachments` · `commands` · `connection` · `remoteAccess` | [`packages/client/file-upload/src/index.ts`](../packages/client/file-upload/src/index.ts) |
 | `@deepseek-ai/dsh-client-locale` | — | [`packages/client/locale/src/index.ts`](../packages/client/locale/src/index.ts) |
 | `@deepseek-ai/dsh-client-modules` | `loader` | [`packages/client/modules/src/index.ts`](../packages/client/modules/src/index.ts) |
 | `@deepseek-ai/dsh-client-resources` | — | [`packages/client/resources/src/index.ts`](../packages/client/resources/src/index.ts) |

@@ -160,6 +160,12 @@ graph(): WebBootGraph
 graphFor(principal: Principal | undefined): WebBootGraph
 
 /**
+ * Publish the current graph again so followers recompute their principal-filtered view after a scoped
+ * enablement change that did not alter the Host's shared plugin set.
+ */
+refreshPrincipalGraphs(): void
+
+/**
  * Absolute path of an entry's client bundle.
  * @param id - entry id (package name).
  * @returns the path, or undefined for an unknown id.

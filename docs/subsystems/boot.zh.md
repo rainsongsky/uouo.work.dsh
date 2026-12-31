@@ -403,6 +403,32 @@ Manage profile files and apply their declared reload lifecycle.
 
 ```ts cordis-catalog
 /**
+ * Browser modules one principal's plugin scope excludes from its client graph.
+ * The Host runs the union of every scope so concurrent accounts never unload each other's plugins, while each
+ * account's page only receives the rows its own account-and-tenant scope enables.
+ * @param principal - Remote identity whose browser graph is being projected.
+ * @returns hidden module names, or undefined when the principal uses the legacy profile graph.
+ */
+hiddenClientEntriesForPrincipal(principal: Principal | undefined): ReadonlySet<string> | undefined
+
+/**
+ * Monotonic revision of account-scoped contribution policy, so derived caches can key on it.
+ * @returns current policy revision.
+ */
+contributionRevision(): number
+
+/**
+ * Whether a contribution registered by one Loader row participates in a conversation view.
+ * The Host runs the union of every account scope so concurrent accounts keep each other's plugins loaded;
+ * this filters each Session's view to its owning account-and-tenant scope. Rows mounted under an agent
+ * preset are governed by the preset composition, not by profile plugin toggles.
+ * @param scope - viewing scope: an Agent, a Session, or a Session id.
+ * @param origin - owning Loader row of the registered contribution.
+ * @returns false only when the scope's saved policy excludes the contribution.
+ */
+contributionAllowed(scope: unknown, origin: ContributionOrigin): boolean
+
+/**
  * Read a bundle's long description: the Markdown file its locale `meta.detail` names in `language`, otherwise its
  * README. An installed bundle is read from its directory without network access; an official bundle the installation
  * offers before it is installed is read from the npm file CDNs at its offered version. Nothing is cached.
@@ -542,6 +568,8 @@ Manage profile files and apply their declared reload lifecycle.
  */
 @Remote async removeBundle(name: string): Promise<ChangeResult>
 ```
+
+Types: [ContributionOrigin](scope.zh.md) · [Principal](typert.zh.md)
 
 Source: [`packages/boot/plugin-manager/src/index.ts`](../../packages/boot/plugin-manager/src/index.ts)
 

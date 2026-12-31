@@ -22,7 +22,7 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
   interface PrincipalMap {
     /** Non-owner exercising direct QR invitation calls. */
     'qr-test-guest': { readonly kind: 'qr-test-guest' }
-    /** Signed Uouo Work browser account using account-scoped QR login. */
+    /** Signed Uouo.work browser account using account-scoped QR login. */
     'uouowork-user': { readonly kind: 'uouowork-user'; readonly userId: UouoUserId }
   }
 }

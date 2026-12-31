@@ -1,7 +1,7 @@
 /** Shared provider display order for the composer and command model pickers. */
 
 /**
- * Put Uouo Work, account, and official providers first, preserving every other relative order.
+ * Put Uouo.work, account, and official providers first, preserving every other relative order.
  * @param groups - Provider groups in catalog order.
  * @returns a sorted copy; model order within each group is unchanged.
  */

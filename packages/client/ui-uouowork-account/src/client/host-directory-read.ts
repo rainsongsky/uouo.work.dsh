@@ -14,7 +14,11 @@ export interface HostDirectoryRead {
   readonly failed: boolean
 }
 
-/** Whether this Desktop's explicit local Agent selection overrides the shared directory choice. */
+/**
+ * Whether this Desktop's explicit local Agent selection overrides the shared directory choice.
+ * @param localTarget - settled local target state, when available.
+ * @returns whether local Agent execution is enabled.
+ */
 export function isLocalDesktopTargetSelected(localTarget: DesktopLocalAgentTargetState | null): boolean {
   return localTarget?.enabled === true
 }

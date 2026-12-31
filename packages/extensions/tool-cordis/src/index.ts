@@ -25,7 +25,7 @@ export function apply(ctx: Context): void {
     host: 'independent',
     description: 'Inspect runtime APIs before writing or configuring plugins. Omit query to discover providers, methods, and input schemas; '
       + 'then query an exact entry from that directory. Read-only: cannot invoke business Service methods or modify the runtime. '
-      + 'Do not use this tool for Uouo Work business data (schedules, sales, products, partners, etc.): call `uouowork_capability` '
+      + 'Do not use this tool for Uouo.work business data (schedules, sales, products, partners, etc.): call `uouowork_capability` '
       + 'with an exact capability ID instead. Client queries require a connected page.',
     parameters: {
       query: {
@@ -73,11 +73,11 @@ function uouoworkCapabilityRedirect(query: {
   const capabilityId = `uouowork.${query.method}`
   return {
     status: 'use_uouowork_capability',
-    reason: '"uouowork" is not a Cordis inspect provider; it is the Uouo Work capability provider.',
+    reason: '"uouowork" is not a Cordis inspect provider; it is the Uouo.work capability provider.',
     use_tool: 'uouowork_capability',
     capability_id: capabilityId,
     input: query.input ?? {},
     next_step: `Call uouowork_capability with capability_id "${capabilityId}" and input matching that capability's schema. `
-      + 'Do not call cordis_inspect for Uouo Work business data.',
+      + 'Do not call cordis_inspect for Uouo.work business data.',
   }
 }

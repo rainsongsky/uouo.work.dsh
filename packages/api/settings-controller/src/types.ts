@@ -79,7 +79,7 @@ export interface ModelCatalogFailure {
   readonly message: string
 }
 
-/** Exact model route saved as the deployment default. */
+/** Exact model route selected as a deployment fallback or Session catalog default. */
 export interface ModelCatalogSelection {
   readonly provider: string
   readonly model: string
@@ -92,7 +92,7 @@ export interface ModelCatalogRequest {
   readonly sessionId?: SessionId
 }
 
-/** Host-generation model catalog and the default used by unconfigured Sessions. */
+/** Model catalog with a deployment fallback or Session-bound provider default. */
 export interface ModelCatalog {
   readonly default: ModelCatalogSelection
   /** Provider routes with at least one currently available catalog model. */

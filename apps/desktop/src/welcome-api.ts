@@ -67,7 +67,7 @@ export interface WelcomeOperations {
    * @returns completion after this Host opens, signing in first when signed out.
    */
   openAgentHost(hostId: UouoHostConnectionId): Promise<void>
-  /** @param id - attempt to cancel. @returns the settled Uouo Work state. */
+  /** @param id - attempt to cancel. @returns the settled Uouo.work state. */
   cancelSignIn(id: UouoLoginAttemptId): Promise<UouoAccountSnapshot>
   /** @param id - current waiting attempt whose authorization URL is copied to the system clipboard. */
   copySignInLink(id: UouoLoginAttemptId): Promise<void>
@@ -87,7 +87,7 @@ export interface WelcomeOperations {
 
 /** The renderer receives localized copy, login operations, and safe account snapshots. */
 export type WelcomeApi = DesktopLocale & WelcomeOperations & {
-  /** @param listener - safe Uouo Work snapshot recipient. @returns subscription disposer. */
+  /** @param listener - safe Uouo.work snapshot recipient. @returns subscription disposer. */
   onAccountState(listener: (state: UouoAccountSnapshot) => void): () => void
 }
 
@@ -98,9 +98,9 @@ export interface WelcomeAuthentication {
 }
 
 /**
- * Decide whether a startup or sign-out requires the Uouo Work sign-in entry.
+ * Decide whether a startup or sign-out requires the Uouo.work sign-in entry.
  * @param authentication - current account and independently stored API-key facts.
- * @returns true while the unified Uouo Work account is signed out.
+ * @returns true while the unified Uouo.work account is signed out.
  */
 export function needsWelcome(authentication: WelcomeAuthentication): boolean {
   return !authentication.loggedIn

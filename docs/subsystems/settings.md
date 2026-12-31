@@ -16,7 +16,7 @@ A form namespace is the local id of a uniquely addressed entry in the active pro
 
 ## Model catalog
 
-`ModelCatalog` is the Host-generation model directory returned by `models/catalog`: it carries the deployment default, routable provider ids, successful provider groups, and isolated provider failures. It is not derived from one Session and remains separate from Session projections.
+`ModelCatalog` is the model directory returned by `models/catalog`: it carries the deployment default for global requests or a provider-reported default for a Session-bound request, plus routable provider ids, successful provider groups, and isolated provider failures. Session-specific defaults come from the Session's provider catalog; saved user choices remain in Session projections.
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
@@ -42,7 +42,7 @@ Global model selection API over the LLM registry and the configured Agent defaul
 
 /**
  * Describe currently routable models for a global or Session-bound selector.
- * @param request - optional Session whose immutable tenant supplies Uouo Work models.
+ * @param request - optional Session whose immutable tenant supplies Uouo.work models.
  * @returns provider-grouped models, the deployment default, and isolated provider failures.
  */
 @Remote({ resources: { session: request => request?.sessionId } }) catalog(request?: ModelCatalogRequest): Promise<ModelCatalog>

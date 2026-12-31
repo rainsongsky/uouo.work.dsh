@@ -24,11 +24,11 @@ export type WorkspaceOwnerTenantId = Branded<'WorkspaceOwnerTenantId'>
 
 /** Trusted account and tenant identity for one user-owned Workspace. */
 export interface WorkspaceOwner {
-  /** Account user identifier issued by the selected Uouo Work deployment. */
+  /** Account user identifier issued by the selected Uouo.work deployment. */
   readonly userId: WorkspaceOwnerId
   /** Tenant selected for this user at the time of the Workspace operation. */
   readonly tenantId: WorkspaceOwnerTenantId
-  /** Canonical Uouo Work service origin that issued the account identity. */
+  /** Canonical Uouo.work service origin that issued the account identity. */
   readonly origin: string
 }
 
@@ -87,13 +87,13 @@ export interface Workspace {
   /** Stable record id (generated uuid). */
   readonly id: WorkspaceId
 
-  /** Verified Uouo Work user who created this registration; absent on owner-created and legacy records. */
+  /** Verified Uouo.work user who created this registration; absent on owner-created and legacy records. */
   readonly ownerUserId?: WorkspaceOwnerId | undefined
 
   /** Tenant selected by the verified user who created this registration; absent on Host-owned or tenantless legacy records. */
   readonly ownerTenantId?: WorkspaceOwnerTenantId | undefined
 
-  /** Uouo Work origin that issued the user identity; absent on Host-owned or tenantless legacy records. */
+  /** Uouo.work origin that issued the user identity; absent on Host-owned or tenantless legacy records. */
   readonly ownerOrigin?: string | undefined
 
   /**

@@ -1,4 +1,4 @@
-/** Tenant-aware Uouo Work skills and directly executable capabilities for Harness sessions. */
+/** Tenant-aware Uouo.work skills and directly executable capabilities for Harness sessions. */
 
 import type { Context } from '@deepseek-ai/cordis'
 import { createHash } from 'node:crypto'
@@ -19,7 +19,7 @@ import { catalogForAgentPreset } from './skill-presets.ts'
 
 /** Cordis plugin name. */
 export const name = 'uouowork'
-/** Host services used by the Uouo Work skill and capability contributions. */
+/** Host services used by the Uouo.work skill and capability contributions. */
 export const inject = ['uouoAccount', 'sessionQuery', 'skills', 'tools']
 
 const taskHandoffOutputSchema = {
@@ -90,14 +90,14 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_capability',
-    description: 'Run one directly executable Uouo Work Skill capability (read or write) for the current Harness task. '
-      + 'Use this tool for all Uouo Work business data (schedules, sales, products, partners, etc.); `cordis_inspect` is only for runtime API discovery and has no "uouowork" provider. '
+    description: 'Run one directly executable Uouo.work Skill capability (read or write) for the current Harness task. '
+      + 'Use this tool for all Uouo.work business data (schedules, sales, products, partners, etc.); `cordis_inspect` is only for runtime API discovery and has no "uouowork" provider. '
       + 'Load the relevant Skill first and use an exact capability ID listed for this Session; never guess IDs or reuse an ID from another tenant or user. '
       + 'For a write capability, confirm the exact target and payload with the user before calling. '
-      + 'If an ID is absent or requires the Uouo Work Agent Task confirmation flow, the tool returns a recoverable capability_unavailable result with this Session’s directly executable IDs.',
+      + 'If an ID is absent or requires the Uouo.work Agent Task confirmation flow, the tool returns a recoverable capability_unavailable result with this Session’s directly executable IDs.',
     parameters: {
       capability_id: { type: 'string', required: true, description: 'Exact capability ID listed by the current Session tenant skill or catalog. Do not infer aliases.' },
-      input: { type: 'object', required: true, additionalProperties: true, description: 'Capability-specific JSON input validated by Uouo Work.' },
+      input: { type: 'object', required: true, additionalProperties: true, description: 'Capability-specific JSON input validated by Uouo.work.' },
     },
     output: {
       schema: { type: 'json' },
@@ -119,7 +119,7 @@ export function apply(ctx: Context): void {
             return {
               status: 'invalid_input' as const,
               capability_id: args.capability_id,
-              error: error instanceof Error ? error.message : 'Uouo Work rejected the capability input.',
+              error: error instanceof Error ? error.message : 'Uouo.work rejected the capability input.',
               input_schema: inputSchema,
               next_step: 'Retry with input fields matching input_schema exactly; do not guess field names.',
             }
@@ -134,7 +134,7 @@ export function apply(ctx: Context): void {
           status: 'capability_unavailable' as const,
           available_capability_ids: availableCapabilityIds,
           next_step: availableCapabilityIds.length === 0
-            ? 'No directly executable capability is available for this Session. Use the Uouo Work Agent Task flow.'
+            ? 'No directly executable capability is available for this Session. Use the Uouo.work Agent Task flow.'
             : 'Load the matching tenant Skill and retry with one of the listed IDs. Do not guess another ID.',
         }
       }
@@ -157,9 +157,9 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_record_create',
-    description: 'Create or reuse an owned replenishment analysis record linked to a Uouo Work Task. Uouo Work validates the Task and active product variant; the tool does not invent facts or create an external order.',
+    description: 'Create or reuse an owned replenishment analysis record linked to a Uouo.work Task. Uouo.work validates the Task and active product variant; the tool does not invent facts or create an external order.',
     parameters: {
-      task_id: { type: 'string', required: true, description: 'Owned Uouo Work Task identifier.' },
+      task_id: { type: 'string', required: true, description: 'Owned Uouo.work Task identifier.' },
       title: { type: 'string', description: 'Optional short analysis title.' },
       sku: { type: 'string', required: true },
       product_id: { type: 'string', required: true },
@@ -190,8 +190,8 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_records',
-    description: 'List safe replenishment, transfer, and procurement analysis records attached to an owned Uouo Work Task. The list is task-scoped and contains no workflow or execution events.',
-    parameters: { task_id: { type: 'string', required: true, description: 'Owned Uouo Work Task identifier.' } },
+    description: 'List safe replenishment, transfer, and procurement analysis records attached to an owned Uouo.work Task. The list is task-scoped and contains no workflow or execution events.',
+    parameters: { task_id: { type: 'string', required: true, description: 'Owned Uouo.work Task identifier.' } },
     output: {
       schema: { type: 'json' },
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
@@ -207,9 +207,9 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_facts',
-    description: 'Read Uouo Work facts or a recorded plan for an owned supply-chain Task record. Replenishment includes current inventory, demand, inbound supply, supplier terms, and logistics exceptions classified as source-reported delay, elapsed confirmed ETA, or elapsed unconfirmed ETA; none alone establishes a customer SLA breach. Transfer returns current two-location facts and deterministic calculations; procurement returns its recorded plan and linked approval/receipt status, not current inventory. Preserve missing, stale, conflict, and synthetic states.',
+    description: 'Read Uouo.work facts or a recorded plan for an owned supply-chain Task record. Replenishment includes current inventory, demand, inbound supply, supplier terms, and logistics exceptions classified as source-reported delay, elapsed confirmed ETA, or elapsed unconfirmed ETA; none alone establishes a customer SLA breach. Transfer returns current two-location facts and deterministic calculations; procurement returns its recorded plan and linked approval/receipt status, not current inventory. Preserve missing, stale, conflict, and synthetic states.',
     parameters: {
-      task_id: { type: 'string', required: true, description: 'Owned Uouo Work Task identifier.' },
+      task_id: { type: 'string', required: true, description: 'Owned Uouo.work Task identifier.' },
       record_id: { type: 'string', required: true, description: 'Replenishment record associated with that Task.' },
     },
     output: {
@@ -254,9 +254,9 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_decision',
-    description: 'Record or refresh Uouo Work’s deterministic replenishment decision proposal for an owned Task record. The proposal remains unapproved and must be reviewed in Uouo Work; this tool cannot approve or execute it.',
+    description: 'Record or refresh Uouo.work’s deterministic replenishment decision proposal for an owned Task record. The proposal remains unapproved and must be reviewed in Uouo.work; this tool cannot approve or execute it.',
     parameters: {
-      task_id: { type: 'string', required: true, description: 'Owned Uouo Work Task identifier.' },
+      task_id: { type: 'string', required: true, description: 'Owned Uouo.work Task identifier.' },
       record_id: { type: 'string', required: true, description: 'Replenishment record associated with that Task.' },
       reason: { type: 'string', description: 'Required when revising a decision after its facts changed.' },
     },
@@ -277,9 +277,9 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_transfer_plan',
-    description: 'Record Uouo Work’s deterministic inventory transfer proposal using current source and destination facts. It remains unapproved and must be reviewed in Uouo Work; this tool cannot approve or execute the transfer.',
+    description: 'Record Uouo.work’s deterministic inventory transfer proposal using current source and destination facts. It remains unapproved and must be reviewed in Uouo.work; this tool cannot approve or execute the transfer.',
     parameters: {
-      task_id: { type: 'string', required: true, description: 'Owned Uouo Work Task identifier.' },
+      task_id: { type: 'string', required: true, description: 'Owned Uouo.work Task identifier.' },
       sku: { type: 'string', required: true },
       product_id: { type: 'string', required: true },
       variant_id: { type: 'string', required: true },
@@ -311,7 +311,7 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_transfer_execute',
-    description: 'Submit an already prepared Uouo Work transfer only after its linked Workflow has approved the current decision, or reconcile an unknown result with the original idempotency key. It cannot create a draft, approve, or repeat a submission.',
+    description: 'Submit an already prepared Uouo.work transfer only after its linked Workflow has approved the current decision, or reconcile an unknown result with the original idempotency key. It cannot create a draft, approve, or repeat a submission.',
     parameters: {
       action: { type: 'string', enum: ['submit', 'reconcile'], required: true },
       task_id: { type: 'string', required: true },
@@ -340,7 +340,7 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_procurement_execute',
-    description: 'Submit an already prepared Uouo Work procurement draft only after its linked Workflow approved the current decision, or reconcile an unknown result with the original idempotency key. It cannot create a draft, approve, or repeat a submission.',
+    description: 'Submit an already prepared Uouo.work procurement draft only after its linked Workflow approved the current decision, or reconcile an unknown result with the original idempotency key. It cannot create a draft, approve, or repeat a submission.',
     parameters: {
       action: { type: 'string', enum: ['submit', 'reconcile'], required: true },
       task_id: { type: 'string', required: true },
@@ -369,7 +369,7 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_procurement_plan',
-    description: 'Create a review-required procurement proposal from the latest fresh replenishment decision and the supplier selection already saved in Uouo Work. It does not create an RFQ, purchase order, or external draft.',
+    description: 'Create a review-required procurement proposal from the latest fresh replenishment decision and the supplier selection already saved in Uouo.work. It does not create an RFQ, purchase order, or external draft.',
     parameters: {
       task_id: { type: 'string', required: true },
       source_record_id: { type: 'string', required: true },
@@ -396,7 +396,7 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_supply_chain_receipt_report',
-    description: 'Record a manual supply-chain action the user says is already complete, with their external reference and evidence reference. Uouo Work rechecks the current approved decision and facts, then creates a pending-review receipt; this tool never performs the external action or verifies evidence itself.',
+    description: 'Record a manual supply-chain action the user says is already complete, with their external reference and evidence reference. Uouo.work rechecks the current approved decision and facts, then creates a pending-review receipt; this tool never performs the external action or verifies evidence itself.',
     parameters: {
       task_id: { type: 'string', required: true },
       record_id: { type: 'string', required: true },
@@ -424,11 +424,11 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_task_handoff',
-    description: 'Create an idempotent draft Task in Uouo Work. Use uouowork_task_continue after the user asks to start or continue its work; the Host uses Uouo Work Agent with per-action approval required.',
+    description: 'Create an idempotent draft Task in Uouo.work. Use uouowork_task_continue after the user asks to start or continue its work; the Host uses Uouo.work Agent with per-action approval required.',
     parameters: {
       domain: { type: 'string', required: true, enum: ['schedule', 'meeting', 'message', 'group', 'workflow', 'product', 'partner', 'supply_chain'], description: 'Business domain for the requested work.' },
       title: { type: 'string', description: 'Short Task title.' },
-      goal: { type: 'string', required: true, description: 'User goal to review and start in Uouo Work.' },
+      goal: { type: 'string', required: true, description: 'User goal to review and start in Uouo.work.' },
     },
     output: {
       schema: taskHandoffOutputSchema,
@@ -443,13 +443,13 @@ export function apply(ctx: Context): void {
       }, exec.signal)
       return toTaskHandoffResult(task, ctx.uouoAccount.getServiceOrigin())
     },
-  })), 'uouowork: Uouo Work draft task handoff')
+  })), 'uouowork: Uouo.work draft task handoff')
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_task_continue',
-    description: 'Send a source-free user message to an owned Uouo Work Task. The Host fixes Agent mode and request_approval policy; this tool cannot approve plans or skip Uouo Work confirmations.',
+    description: 'Send a source-free user message to an owned Uouo.work Task. The Host fixes Agent mode and request_approval policy; this tool cannot approve plans or skip Uouo.work confirmations.',
     parameters: {
-      task_id: { type: 'string', required: true, description: 'The Uouo Work Task ID returned by uouowork_task_handoff.' },
+      task_id: { type: 'string', required: true, description: 'The Uouo.work Task ID returned by uouowork_task_handoff.' },
       message: { type: 'string', required: true, description: 'The user goal or latest user-provided continuation for this Task.' },
     },
     output: {
@@ -469,8 +469,8 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'uouowork_task_status',
-    description: 'Read the server-owned status of a Uouo Work Task previously handed off in this Harness Session.',
-    parameters: { task_id: { type: 'string', required: true, description: 'The Uouo Work Task ID returned by uouowork_task_handoff.' } },
+    description: 'Read the server-owned status of a Uouo.work Task previously handed off in this Harness Session.',
+    parameters: { task_id: { type: 'string', required: true, description: 'The Uouo.work Task ID returned by uouowork_task_handoff.' } },
     output: {
       schema: taskHandoffOutputSchema,
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
@@ -590,6 +590,8 @@ type SkillLocator =
 function candidatesFor(catalog: UouoCapabilityCatalog): SkillCandidate[] {
   const capabilities = new Map(catalog.capabilities.map(capability => [capability.id, capability]))
   const publishedSkills = catalog.skills.flatMap((skill): SkillCandidate[] => {
+    // Copilot 模板是后台安装为租户 Copilot 的模板，不是可直接运行给 Harness 的 Skill。
+    if (skill.kind === 'copilot') return []
     if (!skill.instructionsAvailable || skill.instructions.trim().length === 0) return []
     const name = skillName(skill.id)
     const capabilityIds = skill.capabilityIds.filter((id) => {
@@ -601,7 +603,7 @@ function candidatesFor(catalog: UouoCapabilityCatalog): SkillCandidate[] {
     return [{
       name,
       description: `${projectCapabilityReferences(
-        skill.description.trim() || skill.name.trim() || `Uouo Work ${skill.kind}`,
+        skill.description.trim() || skill.name.trim() || `Uouo.work ${skill.kind}`,
         capabilityIds,
         allCapabilityIds,
       )} ${capabilityAccess}`,
@@ -622,7 +624,7 @@ function candidatesFor(catalog: UouoCapabilityCatalog): SkillCandidate[] {
   })
   const capabilitySkills = catalog.capabilities.filter(isDirectExecutableCapability).map((capability): SkillCandidate => ({
     name: skillName(capability.id),
-    description: `${capability.purpose.trim() || 'Uouo Work Skill capability.'} Exact capability ID: ${capability.id}.`,
+    description: `${capability.purpose.trim() || 'Uouo.work Skill capability.'} Exact capability ID: ${capability.id}.`,
     invocation: { modelInvocable: true, userInvocable: true },
     source: 'custom',
     provider: 'uouowork',
@@ -643,7 +645,7 @@ function candidatesFor(catalog: UouoCapabilityCatalog): SkillCandidate[] {
 
 function capabilityAccessDescription(capabilityIds: readonly string[]): string {
   return capabilityIds.length === 0
-    ? 'This Session has no directly executable capability for this Skill; use the Uouo Work Agent Task flow.'
+    ? 'This Session has no directly executable capability for this Skill; use the Uouo.work Agent Task flow.'
     : `Available directly executable capability IDs for this Session: ${capabilityIds.join(', ')}. Use an ID exactly as listed; do not guess or reuse IDs from another tenant or user.`
 }
 
@@ -670,7 +672,7 @@ function projectCapabilityReferences(text: string, allowedIds: readonly string[]
   return [...new Set(knownIds)]
     .filter(id => !allowed.has(id))
     .sort((left, right) => right.length - left.length)
-    .reduce((result, id) => result.replaceAll(id, 'the Uouo Work Agent Task operation'), text)
+    .reduce((result, id) => result.replaceAll(id, 'the Uouo.work Agent Task operation'), text)
 }
 
 function renderInstructions(
@@ -682,22 +684,22 @@ function renderInstructions(
   const erpConfirmationGuidance = capabilityIds.some(id => DIRECT_HARNESS_CONFIRMATION_CAPABILITY_IDS.has(id))
     ? [
       '',
-      'ERP/Odoo write capabilities listed below are confirmed, approved, deduplicated, and audited inside this Harness Session without creating a Uouo Work Agent Task. Before invoking one, present the exact target, quantities, amounts, and idempotency key to the user and obtain explicit approval; `submit.approved` capabilities require a separate explicit human approval for the submission itself. Keep the same idempotency key for one business action, and on an unknown outcome reconcile with the matching `*.receipt.read` capability instead of submitting again with a new key.',
+      'ERP/Odoo write capabilities listed below are confirmed, approved, deduplicated, and audited inside this Harness Session without creating a Uouo.work Agent Task. Before invoking one, present the exact target, quantities, amounts, and idempotency key to the user and obtain explicit approval; `submit.approved` capabilities require a separate explicit human approval for the submission itself. Keep the same idempotency key for one business action, and on an unknown outcome reconcile with the matching `*.receipt.read` capability instead of submitting again with a new key.',
     ]
     : []
   const supplyChainGuidance = skill.businessDomains?.includes('supply_chain') === true ? [
-    'Use `uouowork_supply_chain_receipt_report` only after the user explicitly says a manual purchase or transfer action is complete and supplies the external reference, evidence reference, and note. Never infer completion, invent evidence, or use the tool to execute the external transaction. Uouo Work validates the current decision, approval, handoff, and facts, then records a receipt that remains pending evidence review.',
-    'After reporting a receipt, call `uouowork_supply_chain_facts` again to read its current review status. Use `uouowork_task_status` for the Uouo Work Task link; authorized reviewers complete evidence review there.',
-    'Use `uouowork_supply_chain_record_create` to link a new replenishment analysis to an owned Task after confirming product/SKU, site, and location. Next call `uouowork_supply_chain_records` and `uouowork_supply_chain_facts`; never invent facts or infer that the user authorized an external order. Existing records can start with the records tool. Replenishment logistics exceptions have three distinct evidence classes: `source_reports_delay` means the source marked the supply delayed; `expected_date_elapsed` means a confirmed supply ETA elapsed; `expected_date_elapsed_unconfirmed` means an unconfirmed supply ETA elapsed. Do not merge these classes or infer a customer SLA breach from an elapsed ETA. Call `uouowork_supply_chain_decision` when the user asks to record or refresh a deterministic replenishment proposal; explain its freshness and blockers and direct the user to review it in Uouo Work. Use `uouowork_supply_chain_transfer_plan` for a user-requested two-location transfer proposal; use Uouo Work’s product, live facts, and transfer rules, preserve blockers, and direct the user to review the proposal there. Never use that tool to approve or execute. Use `uouowork_supply_chain_procurement_plan` only when the user asks for a purchase proposal and Uouo Work has saved a supplier selection for the current fresh replenishment decision. Ask the user to choose whether confirmed inbound reduces the quantity when that policy is unclear; Uouo Work rechecks facts, supplier access, and decision freshness. It creates no RFQ or purchase order. Use `uouowork_supply_chain_transfer_execute` or `uouowork_supply_chain_procurement_execute` only when the user explicitly requests submission after approval and draft preparation are complete in Uouo Work; the Platform verifies actual Workflow approval and the current decision. If the result is unknown, call only that tool’s reconcile action with the returned original idempotency key; do not submit again. Procurement returns a recorded plan and source decision; treat the source decision as historical unless freshness is separately confirmed, and do not treat the plan as current inventory. Preserve missing, stale, conflicting, and synthetic states.',
+    'Use `uouowork_supply_chain_receipt_report` only after the user explicitly says a manual purchase or transfer action is complete and supplies the external reference, evidence reference, and note. Never infer completion, invent evidence, or use the tool to execute the external transaction. Uouo.work validates the current decision, approval, handoff, and facts, then records a receipt that remains pending evidence review.',
+    'After reporting a receipt, call `uouowork_supply_chain_facts` again to read its current review status. Use `uouowork_task_status` for the Uouo.work Task link; authorized reviewers complete evidence review there.',
+    'Use `uouowork_supply_chain_record_create` to link a new replenishment analysis to an owned Task after confirming product/SKU, site, and location. Next call `uouowork_supply_chain_records` and `uouowork_supply_chain_facts`; never invent facts or infer that the user authorized an external order. Existing records can start with the records tool. Replenishment logistics exceptions have three distinct evidence classes: `source_reports_delay` means the source marked the supply delayed; `expected_date_elapsed` means a confirmed supply ETA elapsed; `expected_date_elapsed_unconfirmed` means an unconfirmed supply ETA elapsed. Do not merge these classes or infer a customer SLA breach from an elapsed ETA. Call `uouowork_supply_chain_decision` when the user asks to record or refresh a deterministic replenishment proposal; explain its freshness and blockers and direct the user to review it in Uouo.work. Use `uouowork_supply_chain_transfer_plan` for a user-requested two-location transfer proposal; use Uouo.work’s product, live facts, and transfer rules, preserve blockers, and direct the user to review the proposal there. Never use that tool to approve or execute. Use `uouowork_supply_chain_procurement_plan` only when the user asks for a purchase proposal and Uouo.work has saved a supplier selection for the current fresh replenishment decision. Ask the user to choose whether confirmed inbound reduces the quantity when that policy is unclear; Uouo.work rechecks facts, supplier access, and decision freshness. It creates no RFQ or purchase order. Use `uouowork_supply_chain_transfer_execute` or `uouowork_supply_chain_procurement_execute` only when the user explicitly requests submission after approval and draft preparation are complete in Uouo.work; the Platform verifies actual Workflow approval and the current decision. If the result is unknown, call only that tool’s reconcile action with the returned original idempotency key; do not submit again. Procurement returns a recorded plan and source decision; treat the source decision as historical unless freshness is separately confirmed, and do not treat the plan as current inventory. Preserve missing, stale, conflicting, and synthetic states.',
   ] : []
   return [
     '## Harness capability access',
     '',
-    'This Skill provides Uouo Work business guidance. Capability IDs in its source instructions do not grant Harness permission. Call `uouowork_capability` directly with any linked capability ID listed below, including write capabilities, without creating a Uouo Work Agent Task. Before calling a write capability, confirm the exact target, time, participants, and payload with the user; Uouo Work rechecks membership, permissions, input schema, idempotency, and audit on every call.',
+    'This Skill provides Uouo.work business guidance. Capability IDs in its source instructions do not grant Harness permission. Call `uouowork_capability` directly with any linked capability ID listed below, including write capabilities, without creating a Uouo.work Agent Task. Before calling a write capability, confirm the exact target, time, participants, and payload with the user; Uouo.work rechecks membership, permissions, input schema, idempotency, and audit on every call.',
     '',
     projectCapabilityReferences(skill.instructions.trim(), capabilityIds, allCapabilityIds),
     '',
-    'Directly listed capabilities are executed by `uouowork_capability` in this Harness Session; do not hand them off to the built-in Uouo Work Agent or use `uouowork_task_handoff` / `uouowork_task_continue` for them. Matrix message/group/meeting capabilities require the user to enable Matrix delegation when authorizing Harness; otherwise Uouo Work returns MATRIX_DELEGATION_REQUIRED. Only use `uouowork_task_handoff` for operations whose capability ID is replaced above with "the Uouo Work Agent Task operation" (for example group collaboration requests), and call `uouowork_task_continue` only after the user asks to start or continue. Use `uouowork_task_status` to follow those Tasks and direct users to the exact Task link for review or approval. Never call a capability that is not listed for this Session, and never treat a capability result as human approval.',
+    'Directly listed capabilities are executed by `uouowork_capability` in this Harness Session; do not hand them off to the built-in Uouo.work Agent or use `uouowork_task_handoff` / `uouowork_task_continue` for them. Matrix message/group/meeting capabilities require the user to enable Matrix delegation when authorizing Harness; otherwise Uouo.work returns MATRIX_DELEGATION_REQUIRED. Only use `uouowork_task_handoff` for operations whose capability ID is replaced above with "the Uouo.work Agent Task operation" (for example group collaboration requests), and call `uouowork_task_continue` only after the user asks to start or continue. Use `uouowork_task_status` to follow those Tasks and direct users to the exact Task link for review or approval. Never call a capability that is not listed for this Session, and never treat a capability result as human approval.',
     ...supplyChainGuidance,
     ...erpConfirmationGuidance,
     '',
@@ -735,8 +737,8 @@ function renderCapabilityInstructions(capability: UouoCapability): string {
     '',
     capability.purpose,
     '',
-    `The Host binds the call to the current Harness task tenant. Uouo Work checks membership, permissions, idempotency, and the input schema for every call. ${isWrite
-      ? 'Confirm the exact target and payload with the user before calling; do not hand this operation off to the built-in Uouo Work Agent.'
+    `The Host binds the call to the current Harness task tenant. Uouo.work checks membership, permissions, idempotency, and the input schema for every call. ${isWrite
+      ? 'Confirm the exact target and payload with the user before calling; do not hand this operation off to the built-in Uouo.work Agent.'
       : 'This capability is read-only.'}`,
     '',
     'Input schema:',

@@ -1,5 +1,5 @@
 /**
- * Uouo Work Session creation publishes its catalog row only after the account
+ * Uouo.work Session creation publishes its catalog row only after the account
  * binding makes the new Session visible to the active account and tenant.
  */
 
@@ -33,7 +33,7 @@ function userContext(ctx: Context, principal: Principal): Context {
   return ctx.extend({ invocation })
 }
 
-describe('Uouo Work workspace Session creation', () => {
+describe('Uouo.work workspace Session creation', () => {
   it('preserves a typed account-binding refusal for a named Session', async () => {
     const ctx = new Context()
     await ctx.plugin(TypertRegistry)
@@ -83,6 +83,7 @@ describe('Uouo Work workspace Session creation', () => {
     } as never)
     const bound: SessionId[] = []
     ctx.provide('uouoAccount', {
+      waitForSessionCatalogReady: async () => {},
       activeTenantForUser: () => ({ tenantId: TENANT_ID, origin: ORIGIN }),
       activeOwnerScope: () => ({ userId: USER_ID, tenantId: TENANT_ID, origin: ORIGIN }),
       ownerLegacyWorkspaceIds: (tenantId: string) => tenantId === TENANT_ID ? [workspaceId] : [],
@@ -133,6 +134,7 @@ describe('Uouo Work workspace Session creation', () => {
     const visible = new Set<SessionId>()
     const order: string[] = []
     ctx.provide('uouoAccount', {
+      waitForSessionCatalogReady: async () => {},
       activeTenantForUser: () => ({ tenantId: TENANT_ID, origin: ORIGIN }),
       bindSessionForCurrentAccount: async (sessionId: SessionId) => {
         order.push('bind')

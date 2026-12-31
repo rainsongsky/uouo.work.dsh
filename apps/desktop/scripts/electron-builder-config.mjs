@@ -40,7 +40,7 @@ import {
 } from './macos-app-update-config.mjs'
 
 /**
- * Stage the single shared Uouo Work service-unavailable page for packaged builds.
+ * Stage the single shared Uouo.work service-unavailable page for packaged builds.
  * Source of truth: uouo.work.chat/apps/desktop/service-unavailable.html.
  */
 async function syncSharedServiceUnavailablePage() {

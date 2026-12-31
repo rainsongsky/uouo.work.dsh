@@ -1161,7 +1161,7 @@ The pwsh tool is the PowerShell-dialect consumer of the bash executor seam for W
 
 ### `cordis_inspect`
 
-Inspect runtime APIs before writing or configuring plugins. Omit query to discover providers, methods, and input schemas; then query an exact entry from that directory. Read-only: cannot invoke business Service methods or modify the runtime. Client queries require a connected page.
+Inspect runtime APIs before writing or configuring plugins. Omit query to discover providers, methods, and input schemas; then query an exact entry from that directory. Read-only: cannot invoke business Service methods or modify the runtime. Do not use this tool for Uouo.work business data (schedules, sales, products, partners, etc.): call `uouowork_capability` with an exact capability ID instead. Client queries require a connected page.
 
 ```json
 {

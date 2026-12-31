@@ -69,7 +69,7 @@ async function mockPlatform() {
     failExchange: (value: boolean) => { failExchange = value },
     authorize: (request: { authorizeUrl: string; redirectUri: string }) => { authorization = request },
     callback: () => {
-      if (authorization === undefined) throw new Error('missing Uouo Work authorization request')
+      if (authorization === undefined) throw new Error('missing Uouo.work authorization request')
       const authorizeUrl = new URL(authorization.authorizeUrl)
       const callback = new URL(authorization.redirectUri)
       callback.searchParams.set('code', 'test')

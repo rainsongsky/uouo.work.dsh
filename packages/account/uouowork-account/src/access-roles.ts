@@ -1,4 +1,4 @@
-/** Remote access roles for one verified Uouo Work user. */
+/** Remote access roles for one verified Uouo.work user. */
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import type { RemoteAccessCondition, RemoteAccessRole } from '@deepseek-ai/dsh-api-remote-access'
 import type { RemoteAccessBinding } from '@deepseek-ai/dsh-api-remote-access'
@@ -71,7 +71,13 @@ export const USER_TENANT_GLOBAL_ROLE: RemoteAccessRole<'global'> = {
   name: 'uouowork-account:user-tenant-global', resource: 'global', actions: USER_TENANT_GLOBAL_ACTIONS,
 }
 
-/** Canonical resource identity shared by RemoteAccess and account-scoped Settings. */
+/**
+ * Canonical resource identity shared by RemoteAccess and account-scoped Settings.
+ * @param userId - verified account identity.
+ * @param tenantId - active tenant identity.
+ * @param origin - Uouo.work service origin that issued the account.
+ * @returns the account, tenant, and origin identity used by scoped access checks.
+ */
 export function uouoworkAccountScopeId(
   userId: string,
   tenantId: string,
@@ -181,7 +187,7 @@ type WorkspaceBindingCandidate = Pick<Workspace, 'id' | 'ownerUserId' | 'ownerTe
  * @param workspaces - durable Workspace rows available on this Host.
  * @param userId - verified account id from the signed Remote principal.
  * @param tenantId - active tenant selected for that account.
- * @param origin - canonical Uouo Work origin that issued the account id.
+ * @param origin - canonical Uouo.work origin that issued the account id.
  * @returns owned Workspace resources admitted to RemoteAccess.
  */
 export function workspaceBindingsForTenant(

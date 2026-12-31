@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/connector/uouowork/README.md
 /:
-  en: 44200688e2b719a6
-  zh: 176a055ad54fd529
+  en: ef8979488038ae24
+  zh: 09c654d45b58bd41
 /deepseek-ai-dsh-uouowork:
   en: 34247239d1dd539a
   zh: f3b6df436fa1e081
@@ -12,35 +12,35 @@
   en: 9ee00bf603348f37
   zh: 107e9c26cd3bd589
 /deepseek-ai-dsh-uouowork/summary:
-  en: 19d84a289f6342fe
-  zh: 9bd6926acd2eba21
+  en: e38ba4a78ce3e4e7
+  zh: 311391fa732972eb
 /deepseek-ai-dsh-uouowork/use-this-package:
-  en: 04728da284566edc
-  zh: 8c9f32c087ae2827
+  en: f8e33fcd1ffbbe34
+  zh: 7c4d342f61c70464
 /deepseek-ai-dsh-uouowork/understand-the-implementation:
-  en: 88a750e251b2c3f0
-  zh: 690c7d9f774ae207
+  en: f94461ae80af49ff
+  zh: 66be1f908135d4f5
 /deepseek-ai-dsh-uouowork/further-exploration:
-  en: 3ed27dbf88f3cd89
+  en: 278e33a91951ef1f
   zh: aad8469b1a579e18
 /deepseek-ai-dsh-uouowork/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
 /deepseek-ai-dsh-uouowork/model-experience/uouo-work-task-handoff-and-continuation:
-  en: c3e90aa0a32543b4
+  en: e8f9346684ae5bf4
   zh: 442dd7d7465ede5b
 /deepseek-ai-dsh-uouowork/model-experience/uouo-work-task-handoff-and-continuation/what-the-model-sees:
-  en: 6d0c2f664ce72784
-  zh: 4cd1839bc05fb736
+  en: fc20943a3f0b8147
+  zh: 22069027f94e6122
 /deepseek-ai-dsh-uouowork/model-experience/uouo-work-task-handoff-and-continuation/token-effect:
-  en: c5a37dad6e3184d2
-  zh: 54e8d78148eb19b6
+  en: 5cc2787bf416cc4f
+  zh: 1cad155189fed3b8
 /deepseek-ai-dsh-uouowork/model-experience/uouo-work-task-handoff-and-continuation/kv-cache-effect:
   en: 2836d2a2a0bc9ae6
   zh: b33766491c311ba1
 /deepseek-ai-dsh-uouowork/known-limitations-and-deferred-work:
-  en: ef21f132ed79316b
-  zh: 0eb1775a02370a48
+  en: 413d8e9c36153b4c
+  zh: 2466ceccbbe4be9c
 /deepseek-ai-dsh-uouowork/known-limitations-and-deferred-work/dev-note:
   en: b836f01bd0bceb4a
   zh: 25e979141fbe5501

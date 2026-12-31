@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The llm group provides a provider-neutral model-call service, provider adapters, retry execution, and token measurement. The core package defines the message, content-block, and stream-chunk vocabulary shared by plugins and session logs. Adapters map provider protocols to it; DeepSeek extensions add lifecycle-owned request metadata, `llm-retry` retries at durable agent-step boundaries, and `token-meter` measures context pressure from the durable log. The Uouo Work adapter reads each tenant's AI Service Center catalog and binds inference to the Session tenant. This page maps the group; each package README owns its contract.
+The llm group provides a provider-neutral model-call service, provider adapters, retry execution, and token measurement. The core package defines the message, content-block, and stream-chunk vocabulary shared by plugins and session logs. Adapters map provider protocols to it; DeepSeek extensions add lifecycle-owned request metadata, `llm-retry` retries at durable agent-step boundaries, and `token-meter` measures context pressure from the durable log. The Uouo.work adapter reads each tenant's AI Service Center catalog and binds inference to the Session tenant. This page maps the group; each package README owns its contract.
 
 ## Table of Contents
 
@@ -28,7 +28,7 @@ The llm group provides a provider-neutral model-call service, provider adapters,
 | [`llm-deepseek/`](llm-deepseek/README.md) | Shared Messages protocol, request configuration, and model capabilities | — |
 | [`llm-deepseek-api-key/`](llm-deepseek-api-key/README.md) | API-key authentication and discovery for the official route | `ctx.llm` |
 | [`llm-deepseek-account/`](llm-deepseek-account/README.md) | Legacy account-token route for compositions that still mount DeepSeek Account; not loaded by the Desktop profile | `ctx.llm` |
-| [`llm-uouowork/`](llm-uouowork/README.md) | Uouo Work tenant model catalog and Session-bound inference adapter | `ctx.llm` |
+| [`llm-uouowork/`](llm-uouowork/README.md) | Uouo.work tenant model catalog and Session-bound inference adapter | `ctx.llm` |
 | [`llm-pi-ai/`](llm-pi-ai/README.md) | Serves configured provider routes through pi-ai catalogs and wire protocols, including hand-declared gateways | registers on `ctx.llm` |
 | [`deepseek-llm-api-extensions/`](deepseek-llm-api-extensions/README.md) | Registers lifecycle-owned top-level fields and `x-deepseek-harness-` headers on official DeepSeek requests | `ctx.deepseekLlmApiExtensions` |
 | [`plugin-package-inventory-deepseek/`](plugin-package-inventory-deepseek/README.md) | Contributes the active Loader package inventory to official DeepSeek requests | contributes `dsh_plugin_packages` |

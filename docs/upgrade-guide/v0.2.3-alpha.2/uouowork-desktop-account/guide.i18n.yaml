@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/uouowork-desktop-account/guide.md
 /:
-  en: abfe9c423611591f
-  zh: d8842dca420f3a62
+  en: 84d7894c73929d22
+  zh: eebc7f185e213b99
 /uouo-work-replaces-desktop-account-sign-in:
-  en: 61ede3b244a11783
-  zh: b10a4b1e113440d0
+  en: fb3dec884064a1ed
+  zh: c088a0ae477b0389
 /uouo-work-replaces-desktop-account-sign-in/change:
-  en: 7baa6648e6f2c328
-  zh: 0c67757e8bd47885
+  en: c2e55b0aa46303fe
+  zh: 06662bb264c9905b
 /uouo-work-replaces-desktop-account-sign-in/migration:
-  en: 6a040dc80db6d4f1
-  zh: 5446cc5057ee8c71
+  en: 4e9f40dd64f7a3e3
+  zh: 2ab503969f48617f

@@ -10,7 +10,7 @@ import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
 import z from '@deepseek-ai/schemastery'
 import semver from 'semver'
-import { TypertRemoteService, Remote, RemoteError, remoteErrorOf, principalOf } from '@deepseek-ai/dsh-typert-protocol'
+import { TypertRemoteService, Remote, RemoteError, remoteErrorOf, principalOf, type Principal } from '@deepseek-ai/dsh-typert-protocol'
 import { detailImageResponse, NPM_FILE_SOURCES } from '@deepseek-ai/dsh-plugin-detail'
 import type { NpmFileSource } from '@deepseek-ai/dsh-plugin-detail/types'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
@@ -620,8 +620,10 @@ export class PluginManager extends TypertRemoteService {
    * Browser modules one principal's plugin scope excludes from its client graph.
    * The Host runs the union of every scope so concurrent accounts never unload each other's plugins, while each
    * account's page only receives the rows its own account-and-tenant scope enables.
+   * @param principal - Remote identity whose browser graph is being projected.
+   * @returns hidden module names, or undefined when the principal uses the legacy profile graph.
    */
-  hiddenClientEntriesForPrincipal(principal: ReturnType<typeof principalOf>): ReadonlySet<string> | undefined {
+  hiddenClientEntriesForPrincipal(principal: Principal | undefined): ReadonlySet<string> | undefined {
     const owner = this.scopeOwnerForPrincipal(principal)
     if (owner === undefined) return undefined
     const store = this.scopeStore ?? readPluginScopeStore(this.profile.dir)
@@ -648,7 +650,10 @@ export class PluginManager extends TypertRemoteService {
     return hidden
   }
 
-  /** Monotonic revision of account-scoped contribution policy, so derived caches can key on it. */
+  /**
+   * Monotonic revision of account-scoped contribution policy, so derived caches can key on it.
+   * @returns current policy revision.
+   */
   contributionRevision(): number {
     return this.contributionEpoch
   }

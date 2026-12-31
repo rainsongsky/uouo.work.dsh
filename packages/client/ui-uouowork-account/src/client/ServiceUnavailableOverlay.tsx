@@ -1,4 +1,4 @@
-/** Shared friendly notice shown when the Uouo Work Office service cannot be reached. */
+/** Shared friendly notice shown when the Uouo.work Office service cannot be reached. */
 import { createPortal } from 'react-dom'
 import css from './ServiceUnavailableOverlay.module.css'
 

@@ -23,7 +23,7 @@ interface ActiveTenantProvider {
 }
 
 /**
- * Resolve owner or verified Uouo Work identity; every other principal fails closed.
+ * Resolve owner or verified Uouo.work identity; every other principal fails closed.
  * @param ctx - invocation context that carries the verified principal and account service.
  * @returns the Host owner, active user-and-tenant tuple, or a denied scope.
  */

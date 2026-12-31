@@ -7,6 +7,8 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, AgentOptions, AgentSetup } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
 import { installModelSelection } from '@deepseek-ai/dsh-agent'
+import type { ModelSelection, ModelSelectionProjection } from '@deepseek-ai/dsh-agent/types'
+import type {} from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { Session, SessionId } from '@deepseek-ai/dsh-session'
@@ -75,6 +77,16 @@ export interface ApiSessionCreated {
   readonly agent: Agent
   /** Preset the Session ran when the request finished, before a later request for the same identity; absent without a roster. */
   readonly agentPreset: string | undefined
+}
+
+/**
+ * Whether the observed Session already names a route that must outrank defaults.
+ * @param observation - exact Session cut with its projection baseline.
+ * @returns whether the Session has a pending or previously used model route.
+ */
+function hasRecordedModelSelection(observation: SessionObservation): boolean {
+  const projection: ModelSelectionProjection | undefined = observation.projections?.values.modelSelection
+  return projection?.next !== undefined && projection.next !== null
 }
 
 /** Resolved preset and pre-publication Agent setup for one create or resume. */
@@ -314,7 +326,7 @@ export class ApiSessionAgentController {
     }
     return (await this.ctx.agents.resume({
       resumeSessionId: sessionId,
-      agentOptions: this.agentOptions(),
+      agentOptions: await this.agentOptions(sessionId, hasRecordedModelSelection(observation)),
       setup: composition.setup,
     })).agent
   }
@@ -352,6 +364,7 @@ export class ApiSessionAgentController {
       return this.createAgent(sessionId, request.cwd, await this.composeAgent(request.agentPreset))
     }
     let reusable: boolean
+    let hasRecordedSelection = false
     {
       using observed = observation
       if (hasApiSessionSubagentOwner({ header: observed.header })) {
@@ -362,6 +375,7 @@ export class ApiSessionAgentController {
       }
       // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.
       reusable = request.reusable(sessionId) && !observed.events.some(event => event.type === 'turn/start')
+      hasRecordedSelection = hasRecordedModelSelection(observed)
     }
     const composition = await this.composeAgent(request.agentPreset)
     if (!reusable) return this.createMinted(request.cwd, composition)
@@ -369,7 +383,7 @@ export class ApiSessionAgentController {
     try {
       return (await this.ctx.agents.resume({
         resumeSessionId: sessionId,
-        agentOptions: this.agentOptions(),
+        agentOptions: await this.agentOptions(sessionId, hasRecordedSelection),
         setup: this.reuseSetup(composition),
       })).agent
     } catch (error: unknown) {
@@ -444,7 +458,7 @@ export class ApiSessionAgentController {
     }
     return (await this.ctx.agents.create({
       sessionId,
-      agentOptions: this.agentOptions(),
+      agentOptions: await this.agentOptions(sessionId),
       meta: {
         cwd: await this.canonical(cwd),
         ...(composition.agentPreset === undefined ? {} : { agentPreset: composition.agentPreset }),
@@ -469,15 +483,36 @@ export class ApiSessionAgentController {
 
   /**
    * Agent options every Agent this controller creates or resumes receives.
-   * @returns options whose provider, model, and reasoning effort are read from the default selection on each access.
+   * @param sessionId - Session whose tenant may supply the provider default.
+   * @param hasRecordedSelection - whether Session history already names the route.
+   * @returns options whose fallback is the Session provider default when available, then the live deployment default.
    */
-  agentOptions(): AgentOptions {
+  async agentOptions(sessionId: SessionId, hasRecordedSelection: boolean = false): Promise<AgentOptions> {
     const defaults = this.ctx.agentDefaultModel
+    const tenantDefault = hasRecordedSelection ? undefined : await this.tenantDefaultSelection(sessionId)
     // A Session that records no selection or request follows default changes.
     return {
-      get provider() { return defaults.currentSelection().provider },
-      get model() { return defaults.currentSelection().model },
-      get reasoningEffort() { return defaults.currentSelection().reasoningEffort },
+      get provider() { return tenantDefault?.provider ?? defaults.currentSelection().provider },
+      get model() { return tenantDefault?.model ?? defaults.currentSelection().model },
+      get reasoningEffort() { return tenantDefault?.reasoningEffort ?? defaults.currentSelection().reasoningEffort },
+    }
+  }
+
+  /**
+   * Resolve the tenant's advertised default without changing the deployment default.
+   * @param sessionId - Session whose bound tenant supplies model availability.
+   * @returns the advertised default route, or no override when unavailable.
+   */
+  private async tenantDefaultSelection(sessionId: SessionId): Promise<ModelSelection | undefined> {
+    if (!this.ctx.llm.listProviders().some(provider => provider.id === 'uouowork')) return undefined
+    try {
+      const model = (await this.ctx.llm.listModels('uouowork', sessionId)).find(entry => entry.isDefault === true)
+      return model === undefined ? undefined : { provider: model.provider, model: model.id }
+    } catch (error: unknown) {
+      this.ctx.logger.warn(
+        `api-session: tenant model default unavailable for Session "${sessionId}"; using the deployment default: ${String(error)}`,
+      )
+      return undefined
     }
   }
 

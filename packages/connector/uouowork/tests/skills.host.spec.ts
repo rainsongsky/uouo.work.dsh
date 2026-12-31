@@ -23,7 +23,7 @@ function provideSessionQuery(ctx: Context, presetBySession: ReadonlyMap<string, 
   return observeSession
 }
 
-describe('Uouo Work tenant skills', () => {
+describe('Uouo.work tenant skills', () => {
   it('curates published skills and linked read capabilities by the session preset', async () => {
     const ctx = new Context()
     const supplyChainCapability = { ...readCapability, id: 'business.supply_chain.records.list' }
@@ -44,6 +44,8 @@ describe('Uouo Work tenant skills', () => {
           instructions: 'Legacy instructions.', instructionsAvailable: true, capabilityIds: [] },
         { id: 'future-domain', kind: 'skill', version: '1', name: 'Future', description: 'Future domain',
           instructions: 'Future instructions.', instructionsAvailable: true, capabilityIds: [], businessDomains: ['finance'] },
+        { id: 'tenant:copilot-template', kind: 'copilot', version: '1', name: 'Copilot template',
+          description: 'Installable template', instructions: 'Template instructions.', instructionsAvailable: true, capabilityIds: [] },
       ],
     }
     const account = {
@@ -67,7 +69,7 @@ describe('Uouo Work tenant skills', () => {
       const registerProvider = vi.spyOn(ctx.skills, 'registerProvider')
       await ctx.plugin(Uouowork)
       const createProvider = registerProvider.mock.calls[0]?.[0]
-      if (createProvider === undefined) throw new Error('Expected the Uouo Work Skill provider')
+      if (createProvider === undefined) throw new Error('Expected the Uouo.work Skill provider')
       const provider = createProvider({ signal: new AbortController().signal, invalidate: vi.fn() })
 
       const supplyCandidates = await provider.list({ sessionId: 'supply-session' } as never)
@@ -107,6 +109,8 @@ describe('Uouo Work tenant skills', () => {
         'business-schedules', 'supply-chain-copilot', 'business-products', 'tenant:custom-forecast',
         'legacy-unclassified', 'future-domain',
       ])
+      // Copilot 模板目录条目只用于后台安装，不直接发布成 Harness Skill。
+      expect(skillIds(standard)).not.toContain('tenant:copilot-template')
 
       const supplySkill = supply.find(candidate => candidate.metadata?.uouoSkillId === 'supply-chain-copilot')
       if (supplySkill === undefined) throw new Error('Expected the supply-chain Skill')
@@ -119,6 +123,52 @@ describe('Uouo Work tenant skills', () => {
         .not.toContain('uouowork_supply_chain_receipt_report')
       expect(await provider.get(supplySkill, { sessionId: 'sales-session' } as never)).toBeUndefined()
       expect(observeSession).toHaveBeenCalled()
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
+  it('accepts module-style canonical capability ids from the tenant catalog', async () => {
+    const ctx = new Context()
+    const productCapability = { ...readCapability, id: 'directory:product:search' }
+    const recordCapability = { ...readCapability, id: 'supply_chain:record:list' }
+    const catalog = {
+      tenantId: firstTenant,
+      capabilities: [productCapability, recordCapability],
+      skills: [{
+        id: 'sales-copilot', kind: 'skill', version: '1', name: 'Sales', description: 'Sales', businessDomains: ['product'],
+        instructions: 'Search directory:product:search and supply_chain:record:list.', instructionsAvailable: true,
+        capabilityIds: [productCapability.id, recordCapability.id],
+      }],
+    }
+    const account = {
+      getTenantForSession: vi.fn(async () => firstTenant),
+      listCapabilitiesForSession: vi.fn(async () => catalog),
+    }
+    const tools = { register: vi.fn(() => () => {}) }
+    try {
+      await ctx.plugin(SkillRegistry)
+      ctx.provide('uouoAccount', account as never)
+      ctx.provide('tools', tools as never)
+      provideSessionQuery(ctx, new Map([['sales-session', 'business-sales']]))
+      const registerProvider = vi.spyOn(ctx.skills, 'registerProvider')
+      await ctx.plugin(Uouowork)
+      const createProvider = registerProvider.mock.calls[0]?.[0]
+      if (createProvider === undefined) throw new Error('Expected the Uouo.work Skill provider')
+      const provider = createProvider({ signal: new AbortController().signal, invalidate: vi.fn() })
+
+      const listed = await provider.list({ sessionId: 'sales-session' } as never)
+      const candidates = 'candidates' in listed ? listed.candidates : listed
+      const capabilityIds = candidates.flatMap((candidate) => {
+        const id = candidate.metadata?.uouoCapabilityId
+        return typeof id === 'string' ? [id] : []
+      })
+      expect(capabilityIds).toEqual([productCapability.id, recordCapability.id])
+      const skill = candidates.find(candidate => candidate.metadata?.uouoSkillId === 'sales-copilot')
+      if (skill === undefined) throw new Error('Expected the sales Skill')
+      expect(skill.metadata?.capabilityIds).toEqual([productCapability.id, recordCapability.id])
+      expect(skill.description).toContain(productCapability.id)
+      expect(skill.description).toContain(recordCapability.id)
     } finally {
       await ctx.fiber.dispose()
     }
@@ -263,7 +313,7 @@ describe('Uouo Work tenant skills', () => {
       const skillCandidate = candidates.find(candidate => candidate.metadata?.uouoSkillId === 'business-schedules')
       expect(skillCandidate?.metadata?.capabilityIds).toEqual([readCapability.id, directWrite.id])
       const loaded = await provider!.get(skillCandidate!, { sessionId: 'session-a' } as never)
-      expect(loaded?.content).toContain('without creating a Uouo Work Agent Task')
+      expect(loaded?.content).toContain('without creating a Uouo.work Agent Task')
       expect(loaded?.content).toContain('## Direct write input schemas')
       expect(loaded?.content).toContain('"startsAt"')
       expect(loaded?.content).toContain(`Use ${directWrite.id} to create schedules.`)
@@ -317,7 +367,7 @@ describe('Uouo Work tenant skills', () => {
         tenantId: firstTenant, capabilities: [{ ...readCapability, id: 'uouowork.sales.order_search', inputSchema }], skills: [],
       })),
       invokeCapabilityForSession: vi.fn(async () => {
-        throw new Error('Uouo Work returned HTTP 400 (INVALID_INPUT) at /api/v1/harness/tenants/x/capabilities/uouowork.sales.order_search/execute.')
+        throw new Error('Uouo.work returned HTTP 400 (INVALID_INPUT) at /api/v1/harness/tenants/x/capabilities/uouowork.sales.order_search/execute.')
       }),
     }
     const registeredTools = new Map<string, { execute: (args: never, exec: never) => Promise<unknown> }>()
@@ -435,7 +485,7 @@ describe('Uouo Work tenant skills', () => {
       expect(tools.register).toHaveBeenCalledTimes(13)
 
       const createProvider = registerProvider.mock.calls[0]?.[0]
-      if (createProvider === undefined) throw new Error('Expected the Uouo Work Skill provider')
+      if (createProvider === undefined) throw new Error('Expected the Uouo.work Skill provider')
       const provider = createProvider(control)
       const observation = await provider.list({ sessionId: 'session-a' } as never)
       const candidates = 'candidates' in observation ? observation.candidates : observation
@@ -448,14 +498,14 @@ describe('Uouo Work tenant skills', () => {
       expect(candidates.some(candidate => candidate.metadata?.uouoCapabilityId === writeCapability.id)).toBe(false)
 
       const skill = candidates.find(candidate => candidate.metadata?.uouoSkillId === 'supply-chain-review')
-      if (skill === undefined) throw new Error('Expected the published Uouo Work Skill')
+      if (skill === undefined) throw new Error('Expected the published Uouo.work Skill')
       const loaded = await provider.get(skill, { sessionId: 'session-a' } as never)
       expect(loaded?.content).toContain(`Use ${readCapability.id} to read schedules`)
       expect(loaded?.content).not.toContain(writeCapability.id)
-      expect(loaded?.content).toContain('the Uouo Work Agent Task operation')
+      expect(loaded?.content).toContain('the Uouo.work Agent Task operation')
       expect(loaded?.content).toContain('for example group collaboration requests')
       expect(loaded?.content).toContain('Matrix message/group/meeting capabilities require the user to enable Matrix delegation')
-      expect(loaded?.content).toContain('without creating a Uouo Work Agent Task')
+      expect(loaded?.content).toContain('without creating a Uouo.work Agent Task')
       expect(loaded?.content).toContain('never treat a capability result as human approval')
       expect(loaded?.content).toContain('`source_reports_delay`')
       expect(loaded?.content).toContain('`expected_date_elapsed`')
@@ -706,7 +756,7 @@ describe('Uouo Work tenant skills', () => {
     }
   })
 
-  it('executes procurement only through Uouo Work approved submit or reconcile', async () => {
+  it('executes procurement only through Uouo.work approved submit or reconcile', async () => {
     const ctx = new Context()
     const result = { action: 'submit' as const, status: 'requested', decisionEventId: 'd7cae21f-1f1a-4d64-9abe-8a08d83f5799',
       phase: 'submit' as const, idempotencyKey: 'a'.repeat(64), externalReference: null,

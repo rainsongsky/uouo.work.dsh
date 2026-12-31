@@ -1,15 +1,15 @@
 ---
 kind: upgrade-guide
-description: "The Uouo Work Harness API adds authenticated draft Task handoff and owner-only status reads."
+description: "The Uouo.work Harness API adds authenticated draft Task handoff and owner-only status reads."
 ---
 
-# Uouo Work Harness Task handoff API
+# Uouo.work Harness Task handoff API
 
 English | [中文](guide.zh.md)
 
 ## Change
 
-The Uouo Work Harness API now exposes authenticated draft Task creation and owner-only status reads. Existing clients do not need changes; deployments that enable the connector need a Uouo.Work server with the matching API and Agent Task repository.
+The Uouo.work Harness API now exposes authenticated draft Task creation and owner-only status reads. Existing clients do not need changes; deployments that enable the connector need a Uouo.Work server with the matching API and Agent Task repository.
 
 ## Migration
 

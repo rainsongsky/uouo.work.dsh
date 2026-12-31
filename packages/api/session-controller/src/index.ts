@@ -259,7 +259,7 @@ export class SessionController extends TypertRemoteService {
     if (userId !== undefined) {
       const tenant = account?.activeTenantForUser(userId)
       if (request.workspaceId === undefined) {
-        throw new RemoteError('remote-access/denied', 'Uouo Work users must create Sessions inside their own Workspace', {
+        throw new RemoteError('remote-access/denied', 'Uouo.work users must create Sessions inside their own Workspace', {
           action: 'session/create', reason: 'no-allow',
         })
       }
@@ -288,7 +288,7 @@ export class SessionController extends TypertRemoteService {
         await account.bindSessionForCurrentAccount(result.sessionId)
         this.publishAddedSession(result.sessionId)
       } else if (userId !== undefined) {
-        throw new RemoteError('gateway/internal', 'Uouo Work Session ownership is unavailable', {})
+        throw new RemoteError('gateway/internal', 'Uouo.work Session ownership is unavailable', {})
       }
     }
     return result
@@ -534,7 +534,7 @@ export class SessionController extends TypertRemoteService {
 interface SessionAccountBinding {
   waitForSessionCatalogReady(): Promise<void>
   bindSessionForCurrentAccount(sessionId: SessionId): Promise<void> | void
-  /** @param userId - verified Uouo Work user identity. @returns the active tenant and origin, or undefined when unscoped. */
+  /** @param userId - verified Uouo.work user identity. @returns the active tenant and origin, or undefined when unscoped. */
   activeTenantForUser(userId: string): { readonly tenantId: string; readonly origin: string } | undefined
   /** @returns the signed-in Host owner account's active Uouo identity and tenant, or undefined before sign-in. */
   activeOwnerScope?(): { readonly userId: string; readonly tenantId: string | null; readonly origin: string } | undefined
@@ -556,7 +556,7 @@ function isSessionAccountBinding(value: unknown): value is SessionAccountBinding
     && typeof Reflect.get(value, 'activeTenantForUser') === 'function'
 }
 
-/** Read the verified Uouo Work user id without coupling the package to the account plugin's brand type. */
+/** Read the verified Uouo.work user id without coupling the package to the account plugin's brand type. */
 function uouoworkUserId(principal: ReturnType<typeof principalOf>): string | undefined {
   if (principal === undefined) return undefined
   const kind: unknown = Reflect.get(principal, 'kind')

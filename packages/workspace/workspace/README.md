@@ -61,7 +61,7 @@ await project.setTitle('Renamed')
 ctx.workspaceRegistry.list() // shows the project, newest first
 ```
 
-`Workspace.ownerUserId`, `ownerTenantId`, and `ownerOrigin` are stored together for a Workspace registered by a verified Uouo Work account in one active tenant. They are absent on Host-owned rows and older tenantless records. The registry stores this ownership tuple on the same durable row as its path and Session accounting. The canonical directory path remains unique across the registry; account-and-tenant directory roots keep user Workspaces separate.
+`Workspace.ownerUserId`, `ownerTenantId`, and `ownerOrigin` are stored together for a Workspace registered by a verified Uouo.work account in one active tenant. They are absent on Host-owned rows and older tenantless records. The registry stores this ownership tuple on the same durable row as its path and Session accounting. The canonical directory path remains unique across the registry; account-and-tenant directory roots keep user Workspaces separate.
 
 <a id="first-use-workspace"></a>
 ### First-use Workspace

@@ -1,5 +1,5 @@
 /**
- * Transient Uouo Work transport failures become provider-neutral retryable
+ * Transient Uouo.work transport failures become provider-neutral retryable
  * LLM failures while permanent account failures keep their Uouo codes.
  */
 
@@ -44,10 +44,10 @@ function request(): GenerateOptions {
   } as never
 }
 
-describe('Uouo Work retry classification', () => {
+describe('Uouo.work retry classification', () => {
   it('maps transient HTTP 5xx completion failures to SERVER', async () => {
     const adapter = adapterWithFailure(new UouoAccountError(
-      'Uouo Work returned HTTP 502 (INVALID_PROVIDER_RESPONSE).',
+      'Uouo.work returned HTTP 502 (INVALID_PROVIDER_RESPONSE).',
       'UOUO_API_FAILED',
       { transient: true },
     ))
@@ -57,7 +57,7 @@ describe('Uouo Work retry classification', () => {
 
   it('maps rate limiting to RATE_LIMIT with its retry delay and keeps permanent failures unchanged', async () => {
     const limited = adapterWithFailure(new UouoAccountError(
-      'Uouo Work returned HTTP 429.',
+      'Uouo.work returned HTTP 429.',
       'UOUO_RATE_LIMITED',
       { retryAfterMs: 1_200 },
     ))
@@ -67,7 +67,7 @@ describe('Uouo Work retry classification', () => {
     })
 
     const permanent = adapterWithFailure(new UouoAccountError(
-      'Uouo Work returned HTTP 400.',
+      'Uouo.work returned HTTP 400.',
       'UOUO_API_FAILED',
     ))
     await expect(permanent.stream(request())[Symbol.asyncIterator]().next()).rejects.toMatchObject({ code: 'UOUO_API_FAILED' })

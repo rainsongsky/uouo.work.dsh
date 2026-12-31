@@ -71,6 +71,7 @@ export const scheduleOwnerSchema = z.object({
   origin: z.string().min(1),
 }).strict()
 
+/** Version-2 persisted schedule task schema with optional version-1 compatibility fields. */
 export const scheduleTaskSchema = z.object({
   record: recordSchema,
   owner: scheduleOwnerSchema.optional(),

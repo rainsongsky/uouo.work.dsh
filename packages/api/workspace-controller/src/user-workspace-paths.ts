@@ -1,4 +1,4 @@
-/** Resolve the durable directories assigned to one verified Uouo Work user. */
+/** Resolve the durable directories assigned to one verified Uouo.work user. */
 
 import { createHash } from 'node:crypto'
 import { basename, dirname, join } from 'node:path'
@@ -15,9 +15,9 @@ export interface UserWorkspacePaths {
 /**
  * Resolve the deterministic directory allocation for one verified user.
  * @param documentsDirectory - configured Documents directory, if present.
- * @param userId - verified Uouo Work user id.
+ * @param userId - verified Uouo.work user id.
  * @param tenantId - active tenant selected for this account.
- * @param origin - canonical Uouo Work origin that issued the account id.
+ * @param origin - canonical Uouo.work origin that issued the account id.
  * @param signal - caller lifetime and Documents lookup deadline.
  * @returns the account-and-tenant root and default Workspace path.
  */

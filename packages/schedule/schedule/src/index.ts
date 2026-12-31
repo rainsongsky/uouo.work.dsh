@@ -199,7 +199,7 @@ function revisedAt(task: ScheduleTask, now: number): string {
   return new Date(Math.max(now, (task.updatedAt === undefined ? now : Date.parse(task.updatedAt) + 1))).toISOString()
 }
 
-/** Stored Uouo Work owner tuple of one task. */
+/** Stored Uouo.work owner tuple of one task. */
 type ScheduleOwnerScope = NonNullable<ScheduleTask['owner']>
 
 /** Caller visibility scope resolved from the Remote principal or Host owner sign-in. */
@@ -208,7 +208,7 @@ type ScheduleCallerScope =
   | { readonly kind: 'none' }
   | { readonly kind: 'scoped'; readonly hostOwner: boolean; readonly owner: ScheduleOwnerScope }
 
-/** Account capability used to scope Schedule tasks to one Uouo Work user and tenant. */
+/** Account capability used to scope Schedule tasks to one Uouo.work user and tenant. */
 interface ScheduleAccountProvider {
   activeOwnerScope(): { readonly userId: string; readonly tenantId: string | null; readonly origin: string } | undefined
   activeTenantForUser(userId: string): { readonly tenantId: string; readonly origin: string } | undefined
@@ -809,7 +809,7 @@ export class ScheduleService extends TypertRemoteService {
     }
     const scope = this.callerScope(actorSessionId)
     if (scope.kind === 'none') {
-      throw new ScheduleInputError('invalid_rule', 'Select a Uouo Work tenant before creating a scheduled task.')
+      throw new ScheduleInputError('invalid_rule', 'Select a Uouo.work tenant before creating a scheduled task.')
     }
     return scope.kind === 'scoped' ? scope.owner : undefined
   }

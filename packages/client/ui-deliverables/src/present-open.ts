@@ -21,7 +21,7 @@ interface SessionEventAccess {
   }): { readonly kind: 'allow' } | { readonly kind: 'deny'; readonly reason: string }
 }
 
-/** Admit a signed-in Uouo Work account to read-only metadata; native Host opening stays owner-only. */
+/** Admit a signed-in Uouo.work account to read-only metadata; native Host opening stays owner-only. */
 function isUouoUser(peer: PeerScope): boolean {
   const kind: unknown = Reflect.get(peer.principal, 'kind')
   return kind === 'uouowork-user'

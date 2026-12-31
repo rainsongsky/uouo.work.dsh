@@ -13,7 +13,7 @@ interface PresetRow {
 }
 
 describe('business Agent preset composition', () => {
-  it('keeps the four role presets aligned with Standard tools and gives each a role persona', () => {
+  it('keeps every role preset aligned with Standard tools and gives each a role persona', () => {
     const yaml = readFileSync(new URL('../presets/standard.patch.yml', import.meta.url), 'utf8')
     const parsed = parseEntryYaml(yaml) as readonly { readonly insert: readonly PresetRow[] }[]
     const declarations = parsed.flatMap(row => row.insert)
@@ -24,6 +24,11 @@ describe('business Agent preset composition', () => {
       ['business-sales', 'sales operations copilot'],
       ['business-production', 'production operations copilot'],
       ['business-supply-chain', 'supply-chain copilot'],
+      ['business-warehouse', 'warehouse copilot'],
+      ['business-finance', 'finance copilot'],
+      ['business-procurement', 'procurement copilot'],
+      ['business-administration', 'administration copilot'],
+      ['business-hr', 'HR copilot'],
       ['business-operations', 'business operations copilot'],
     ])
     for (const [id, persona] of roles) {

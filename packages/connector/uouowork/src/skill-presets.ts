@@ -7,6 +7,11 @@ const BUSINESS_DOMAINS_BY_PRESET: Readonly<Record<string, ReadonlySet<string>>> 
   'business-sales': new Set(['product', 'partner', 'message', 'group', 'workflow', ...BASELINE_BUSINESS_DOMAINS]),
   'business-production': new Set(['product', 'workflow', 'supply_chain', ...BASELINE_BUSINESS_DOMAINS]),
   'business-supply-chain': new Set(['supply_chain', 'product', 'partner', 'workflow', ...BASELINE_BUSINESS_DOMAINS]),
+  'business-warehouse': new Set(['product', 'supply_chain', 'workflow', ...BASELINE_BUSINESS_DOMAINS]),
+  'business-finance': new Set(['workflow', 'partner', 'product', 'supply_chain', ...BASELINE_BUSINESS_DOMAINS]),
+  'business-procurement': new Set(['partner', 'product', 'supply_chain', 'workflow', ...BASELINE_BUSINESS_DOMAINS]),
+  'business-administration': new Set(['meeting', 'schedule', 'message', 'group', 'workflow', ...BASELINE_BUSINESS_DOMAINS]),
+  'business-hr': new Set(['member', 'department', 'message', 'group', 'workflow']),
   'business-operations': new Set([
     'schedule', 'meeting', 'message', 'group', 'workflow', 'product', 'partner', 'supply_chain',
     ...BASELINE_BUSINESS_DOMAINS,
@@ -14,7 +19,7 @@ const BUSINESS_DOMAINS_BY_PRESET: Readonly<Record<string, ReadonlySet<string>>> 
 }
 
 /** Filter published Skills and their read capabilities for one Harness Agent preset.
- * @param catalog - tenant catalog returned by Uouo Work.
+ * @param catalog - tenant catalog returned by Uouo.work.
  * @param agentPreset - durable preset id recorded on the Harness Session.
  * @returns the full catalog for nonbusiness presets, or Skills whose server-owned domain tags match the role.
  * Untagged Skills stay out of business presets.

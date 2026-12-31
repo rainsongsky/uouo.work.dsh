@@ -29,16 +29,16 @@ type WorkspaceOwnerTenantId = Branded<'WorkspaceOwnerTenantId'>
 ```ts type-equiv
 /** Trusted account and tenant identity for one user-owned Workspace. */
 interface WorkspaceOwner {
-  /** Account user identifier issued by the selected Uouo Work deployment. */
+  /** Account user identifier issued by the selected Uouo.work deployment. */
   readonly userId: WorkspaceOwnerId
   /** Tenant selected for this user at the time of the Workspace operation. */
   readonly tenantId: WorkspaceOwnerTenantId
-  /** Canonical Uouo Work service origin that issued the account identity. */
+  /** Canonical Uouo.work service origin that issued the account identity. */
   readonly origin: string
 }
 ```
 
-`WorkspaceId`、`WorkspaceOwnerId` 与 `WorkspaceOwnerTenantId` 是[品牌化 id](core.zh.md#branded-ids)。用户 Workspace 同时保存账号、Uouo Work 来源和当前租户。路径标识与之分离：`realpathNormalize`（`fs.realpath`；尾部斜杠、`..` 与符号链接全部解析）是唯一的一套唯一性规范——工作区路径以规范化形式存储，唯一性即规范路径的字符串相等（指向已登记目录的符号链接会与之冲突），attach 时的会话 cwd 检查也走同一套规范。
+`WorkspaceId`、`WorkspaceOwnerId` 与 `WorkspaceOwnerTenantId` 是[品牌化 id](core.zh.md#branded-ids)。用户 Workspace 同时保存账号、Uouo.work 来源和当前租户。路径标识与之分离：`realpathNormalize`（`fs.realpath`；尾部斜杠、`..` 与符号链接全部解析）是唯一的一套唯一性规范——工作区路径以规范化形式存储，唯一性即规范路径的字符串相等（指向已登记目录的符号链接会与之冲突），attach 时的会话 cwd 检查也走同一套规范。
 
 ## 工作区实体
 
@@ -56,13 +56,13 @@ interface Workspace {
   /** Stable record id (generated uuid). */
   readonly id: WorkspaceId
 
-  /** Verified Uouo Work user who created this registration; absent on owner-created and legacy records. */
+  /** Verified Uouo.work user who created this registration; absent on owner-created and legacy records. */
   readonly ownerUserId?: WorkspaceOwnerId | undefined
 
   /** Tenant selected by the verified user who created this registration; absent on Host-owned or tenantless legacy records. */
   readonly ownerTenantId?: WorkspaceOwnerTenantId | undefined
 
-  /** Uouo Work origin that issued the user identity; absent on Host-owned or tenantless legacy records. */
+  /** Uouo.work origin that issued the user identity; absent on Host-owned or tenantless legacy records. */
   readonly ownerOrigin?: string | undefined
 
   /**
@@ -293,18 +293,19 @@ Host service backing the generated `ctx.remote.directoryPicker` namespace. The s
 
 /**
  * List one directory level for a Remote caller's in-app browser.
- * @param path - absolute directory to list; absent selects the Host home for the owner or the active tenant root for a verified Uouo Work user.
+ * @param path - absolute directory to list; absent selects the Host home for the owner or the active tenant root
+ *   for a verified Uouo.work user.
  * @param signal - caller lifetime; abort stops the backend's scan instead of
  *   letting it outlive a disconnected caller.
- * @returns the level's listing; a verified Uouo Work user's ancestry starts at that account's active tenant root.
+ * @returns the level's listing; a verified Uouo.work user's ancestry starts at that account's active tenant root.
  */
 @Remote('list') async list(path: string | undefined, signal: AbortSignal): Promise<DirectoryListing>
 
 /**
  * Create one child directory for a Remote caller's in-app browser.
- * @param path - absolute existing parent directory; a verified Uouo Work user must name a directory below their active tenant root.
+ * @param path - absolute existing parent directory; a verified Uouo.work user must name a directory below their active tenant root.
  * @param name - single non-blank path segment.
- * @returns the created directory's absolute path, below the active tenant root for a verified Uouo Work user.
+ * @returns the created directory's absolute path, below the active tenant root for a verified Uouo.work user.
  */
 @Remote('createDirectory') async createDirectory(path: string, name: string): Promise<string>
 ```

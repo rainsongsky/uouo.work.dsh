@@ -2,7 +2,7 @@
  * Authenticated GET/HEAD /api/file reads bounded file responses through
  * the composed filesystem provider. The connection service authenticates requests
  * before this handler; Host-owner requests use the configured filesystem policy,
- * while Uouo Work users are limited to paths inside their owned Workspaces. A
+ * while Uouo.work users are limited to paths inside their owned Workspaces. A
  * request without the current `v` version is redirected, uncached, to the
  * versioned URL, whose response is cacheable indefinitely.
  * @module @deepseek-ai/dsh-api-session-controller/media-references

@@ -24,6 +24,11 @@ const BUILT_IN_PRESET_KEYS: Readonly<Partial<Record<string, PresetLocaleKeys>>> 
   'business-production': { name: 'presetBusinessProductionName', description: 'presetBusinessProductionDescription' },
   'business-supply-chain': { name: 'presetBusinessSupplyChainName', description: 'presetBusinessSupplyChainDescription' },
   'business-operations': { name: 'presetBusinessOperationsName', description: 'presetBusinessOperationsDescription' },
+  'business-warehouse': { name: 'presetBusinessWarehouseName', description: 'presetBusinessWarehouseDescription' },
+  'business-finance': { name: 'presetBusinessFinanceName', description: 'presetBusinessFinanceDescription' },
+  'business-procurement': { name: 'presetBusinessProcurementName', description: 'presetBusinessProcurementDescription' },
+  'business-administration': { name: 'presetBusinessAdministrationName', description: 'presetBusinessAdministrationDescription' },
+  'business-hr': { name: 'presetBusinessHrName', description: 'presetBusinessHrDescription' },
 }
 
 /**

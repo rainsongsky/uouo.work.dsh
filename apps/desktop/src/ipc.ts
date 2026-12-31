@@ -10,7 +10,7 @@ import type { DesktopFileDrag } from '@deepseek-ai/dsh-util-file-drag'
 import type { UouoHostConnectionId, UouoWorkPage } from '@deepseek-ai/dsh-uouowork-account/types'
 import type { SharedTextureClientExport } from '@deepseek-ai/dsh-shared-texture/types'
 
-/** Allowlisted Uouo Work message actions forwarded to the Desktop Office view. */
+/** Allowlisted Uouo.work message actions forwarded to the Desktop Office view. */
 export type DesktopUouoOfficeAction = 'search' | 'create-room' | 'join-group' | 'add-friend' | 'invite-member'
 
 /** Current local Agent placement stored by the Desktop main process. */
@@ -124,13 +124,13 @@ export interface DshDesktopProductApi {
   readonly protocolVersion: 1
   readonly browser: DesktopBrowserBridge
   readonly fileDrag: DesktopFileDrag
-  /** Uouo Work account surfaces; available only to the Desktop-owned main document. */
+  /** Uouo.work account surfaces; available only to the Desktop-owned main document. */
   readonly uouowork: {
-    /** Open the signed-in user's Uouo Work Office view, optionally with a supported message action.
-     * @param action - fixed topbar action forwarded to the Uouo Work page.
+    /** Open the signed-in user's Uouo.work Office view, optionally with a supported message action.
+     * @param action - fixed topbar action forwarded to the Uouo.work page.
      */
     openOffice(action?: DesktopUouoOfficeAction): Promise<void>
-    /** Open a fixed Uouo Work page in the isolated Office window.
+    /** Open a fixed Uouo.work page in the isolated Office window.
      * @param page - account menu or Agent mode destination validated by the main process.
      * @param tenantId - optional tenant to select before opening the page.
      */

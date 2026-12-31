@@ -79,6 +79,7 @@ export class ApiSessionList {
   /**
    * Check the composed deployment policies that limit Session catalog visibility.
    * @param sessionId - Session identity to check.
+   * @param callerContext - context carrying the caller's Remote identity.
    * @returns whether the Session belongs in the current list and search results.
    */
   isVisible(sessionId: SessionId, callerContext: Context = this.ctx): boolean {
@@ -115,6 +116,7 @@ export class ApiSessionList {
   /**
    * Read every visible attached and persisted Session without activating an Agent.
    * @param signal - optional cancellation for persistence reads and summary generation.
+   * @param callerContext - context carrying the caller's Remote identity.
    * @returns visible Session summaries ordered by activity.
    */
   async list(signal?: AbortSignal, callerContext: Context = this.ctx): Promise<SessionSummary[]> {
@@ -174,6 +176,7 @@ export class ApiSessionList {
    * @param query - literal message-content query.
    * @param signal - cancellation for list and search reads.
    * @param canRead - whether a result's Session is admitted for this call's principal and action.
+   * @param callerContext - context carrying the caller's Remote identity.
    * @returns authorized bounded Session search results.
    */
   async search(

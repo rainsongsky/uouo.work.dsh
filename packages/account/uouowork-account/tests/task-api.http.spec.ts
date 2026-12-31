@@ -79,7 +79,7 @@ function taskResponse(status: 'draft' | 'waiting_approval', domain = 'message') 
   }
 }
 
-describe('Uouo Work Task HTTP client', () => {
+describe('Uouo.work Task HTTP client', () => {
   it('loads the tenant catalog and invokes executable schedule, workflow, product, and partner reads', async () => {
     const { account, tenantForSession } = accountClient()
     const capabilityIds = [

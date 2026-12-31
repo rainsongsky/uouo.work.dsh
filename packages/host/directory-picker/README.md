@@ -98,7 +98,7 @@ None; this package neither assembles nor sends a provider request.
 
 These limits define when the seam contract leaves a decision to a future consumer. They are current package constraints, not a task backlog.
 
-- **No multi-root support** — the browse contract exposes one ancestry chain per listing and has no root policy of its own. Remote consumers enforce caller-specific path restrictions; Workspace Controller confines verified Uouo Work users to their account root. Windows drive-root enumeration above a drive remains unsupported.
+- **No multi-root support** — the browse contract exposes one ancestry chain per listing and has no root policy of its own. Remote consumers enforce caller-specific path restrictions; Workspace Controller confines verified Uouo.work users to their account root. Windows drive-root enumeration above a drive remains unsupported.
 
 <a id="dev-note"></a>
 ### Dev Note

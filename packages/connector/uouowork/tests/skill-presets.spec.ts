@@ -24,11 +24,16 @@ const catalog: UouoCapabilityCatalog = {
   ],
 }
 
-describe('Uouo Work business role catalog', () => {
+describe('Uouo.work business role catalog', () => {
   it.each([
     ['business-sales', ['product', 'partner', 'message', 'group', 'workflow', ...baselineOrganizationDomains]],
     ['business-production', ['product', 'workflow', 'supply_chain', ...baselineOrganizationDomains]],
     ['business-supply-chain', ['supply_chain', 'product', 'partner', 'workflow', ...baselineOrganizationDomains]],
+    ['business-warehouse', ['product', 'supply_chain', 'workflow', ...baselineOrganizationDomains]],
+    ['business-finance', ['workflow', 'partner', 'product', 'supply_chain', ...baselineOrganizationDomains]],
+    ['business-procurement', ['partner', 'product', 'supply_chain', 'workflow', ...baselineOrganizationDomains]],
+    ['business-administration', ['meeting', 'schedule', 'message', 'group', 'workflow', ...baselineOrganizationDomains]],
+    ['business-hr', ['member', 'department', 'message', 'group', 'workflow']],
     ['business-operations', allPresetDomains],
   ] as const)('selects server-tagged Skills for %s', (preset, expectedDomains) => {
     expect(catalogForAgentPreset(catalog, preset).skills.map(({ id }) => id).sort())

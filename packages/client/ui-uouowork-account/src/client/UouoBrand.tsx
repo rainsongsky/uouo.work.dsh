@@ -1,4 +1,4 @@
-/** Uouo Work marks and wordmarks for the sidebar and blank-session home. */
+/** Uouo.work marks and wordmarks for the sidebar and blank-session home. */
 import { IconSparkleRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HeroBrandMarkOwnerProps, HeroBrandTitleOwnerProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { SidebarBrandMarkOwnerProps, SidebarBrandNameOwnerProps } from '@deepseek-ai/dsh-client-ui-sidebar/client'

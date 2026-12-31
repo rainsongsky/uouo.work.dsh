@@ -1,4 +1,4 @@
-/** Isolated Uouo Work Office view and OAuth window owned by the Desktop shell. */
+/** Isolated Uouo.work Office view and OAuth window owned by the Desktop shell. */
 
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -17,19 +17,19 @@ export const UOUO_UNAVAILABLE_RETURN_HASH = '#uouo-unavailable-return-agent'
 /** In-page signal emitted by the fallback page's "Try again" button. */
 export const UOUO_UNAVAILABLE_RETRY_HASH = '#uouo-unavailable-retry'
 
-/** Resolve the single shared service-unavailable page from the bundled or sibling Uouo Work desktop app. */
+/** Resolve the single shared service-unavailable page from the bundled or sibling Uouo.work desktop app. */
 export function resolveUnavailablePagePath(): string {
   const bundled = join(app.getAppPath(), 'renderer', UOUO_UNAVAILABLE_PAGE)
   if (existsSync(bundled)) return bundled
   return resolve(app.getAppPath(), '../../../uouo.work.chat/apps/desktop', UOUO_UNAVAILABLE_PAGE)
 }
 
-/** A native Uouo Work sign-in page failed to load; the waiting attempt remains available. */
+/** A native Uouo.work sign-in page failed to load; the waiting attempt remains available. */
 export class UouoAuthorizationPageLoadError extends HarnessError {
   /** @param cause - Electron navigation failure without exposing the authorize URL in the message. */
   constructor(cause: unknown) {
     super(
-      'The Uouo Work authorization page could not be loaded.',
+      'The Uouo.work authorization page could not be loaded.',
       'DESKTOP_UOUOWORK_AUTHORIZATION_LOAD_FAILED',
       { cause },
     )
@@ -61,7 +61,7 @@ export function validateHostLinkAuthenticationUrl(value: string, tenantId: strin
   return url.href
 }
 
-/** A mode action received from the Uouo Work application. */
+/** A mode action received from the Uouo.work application. */
 export type UouoModeAction =
   | { readonly mode: 'agent'; readonly tenantId?: string }
   | { readonly mode: 'tenant'; readonly tenantId: string }
@@ -98,19 +98,19 @@ export function parseUouoModeLink(value: string): UouoModeAction | undefined {
 export function validateUouoOrigin(value: string): string {
   let url: URL
   try { url = new URL(value) }
-  catch (cause) { throw new Error('Uouo Work service origin is invalid', { cause }) }
+  catch (cause) { throw new Error('Uouo.work service origin is invalid', { cause }) }
   const loopback = isLoopbackHost(url.hostname)
   if (url.username !== '' || url.password !== '' || url.pathname !== '/' || url.search !== '' || url.hash !== ''
     || !(url.protocol === 'https:' || (loopback && url.protocol === 'http:'))) {
-    throw new Error('Uouo Work service origin must use HTTPS')
+    throw new Error('Uouo.work service origin must use HTTPS')
   }
   return url.origin
 }
 
-/** Build a Uouo Work login URL that resumes one Host authorization request.
+/** Build a Uouo.work login URL that resumes one Host authorization request.
  * @param authorizeUrl - Host-created PKCE authorization URL.
- * @param origin - validated Uouo Work service origin.
- * @returns canonical Uouo Work login URL with the Host authorization URL as its return target.
+ * @param origin - validated Uouo.work service origin.
+ * @returns canonical Uouo.work login URL with the Host authorization URL as its return target.
  */
 export function createUouoLoginUrl(authorizeUrl: string, origin: string): string {
   const trustedOrigin = validateUouoOrigin(origin)
@@ -118,7 +118,7 @@ export function createUouoLoginUrl(authorizeUrl: string, origin: string): string
   if (authorize.origin !== trustedOrigin || authorize.username !== '' || authorize.password !== ''
     || authorize.pathname !== '/harness/authorize' || authorize.hash !== ''
     || authorize.searchParams.getAll('state').length !== 1 || (authorize.searchParams.get('state')?.length ?? 0) < 32) {
-    throw new Error('Uouo Work authorization URL is invalid')
+    throw new Error('Uouo.work authorization URL is invalid')
   }
   authorize.searchParams.set('dsh_client', '1')
   const login = new URL('/login', uouoLoginPageOrigin(trustedOrigin))
@@ -133,9 +133,9 @@ function uouoLoginPageOrigin(serviceOrigin: string): string {
   return serviceOrigin
 }
 
-/** Check a browser-reported URL against the configured Uouo Work origin.
+/** Check a browser-reported URL against the configured Uouo.work origin.
  * @param value - URL reported by Electron for the frame or link referrer.
- * @param origin - validated Uouo Work origin.
+ * @param origin - validated Uouo.work origin.
  * @returns whether the URL belongs to that origin.
  */
 function isSameUouoOrigin(value: string, origin: string): boolean {
@@ -145,7 +145,7 @@ function isSameUouoOrigin(value: string, origin: string): boolean {
 type DesktopOwner = Pick<BrowserWindow,
   'contentView' | 'getContentBounds' | 'on' | 'removeListener' | 'show' | 'focus' | 'isDestroyed'>
 
-/** Owns the Office view, authorization window, and Uouo Work storage; no token crosses into Electron. */
+/** Owns the Office view, authorization window, and Uouo.work storage; no token crosses into Electron. */
 export class DesktopUouoWorkWindows {
   private office: WebContentsView | undefined
   private authorization: BrowserWindow | undefined
@@ -164,10 +164,10 @@ export class DesktopUouoWorkWindows {
     private readonly blocked: (owner: DesktopOwner) => boolean = () => false,
     private readonly onRetryOffice?: () => void) {}
 
-  /** Open a fixed Uouo Work page as an isolated view in the current Desktop window.
+  /** Open a fixed Uouo.work page as an isolated view in the current Desktop window.
    * @param owner - Harness window that remains open underneath the Office view.
    * @param origin - validated service origin supplied by the Host account service.
-   * @param tenantId - active tenant passed to the Uouo Work bootstrap, when signed in.
+   * @param tenantId - active tenant passed to the Uouo.work bootstrap, when signed in.
    * @param page - allowlisted account menu destination.
    * @param handoff - one-use sign-in grant created by the Host account service.
    */
@@ -178,7 +178,7 @@ export class DesktopUouoWorkWindows {
     await this.openTrustedPage(owner, trustedOrigin, officeUrl.href)
   }
 
-  /** Show the Uouo Work login page after Desktop sign-out.
+  /** Show the Uouo.work login page after Desktop sign-out.
    * @param owner - Harness window that remains open underneath the login page.
    * @param origin - validated service origin supplied by the Host account service.
    * @param email - previous account email used to prefill the login form.
@@ -197,8 +197,8 @@ export class DesktopUouoWorkWindows {
 
   private async openTrustedPage(owner: BrowserWindow, trustedOrigin: string, destination: string,
     loginOrigin?: string): Promise<void> {
-    if (this.disposed) throw new Error('Uouo Work window manager is disposed')
-    if (this.blocked(owner)) throw new Error('Uouo Work view is blocked by a shell overlay')
+    if (this.disposed) throw new Error('Uouo.work window manager is disposed')
+    if (this.blocked(owner)) throw new Error('Uouo.work view is blocked by a shell overlay')
     if (this.office !== undefined && !this.office.webContents.isDestroyed()
       && owner === this.owner && trustedOrigin === this.origin) {
       if (destination !== this.officeUrl) {
@@ -281,19 +281,19 @@ export class DesktopUouoWorkWindows {
   }
 
   /**
-   * Open the canonical Uouo Work login page with the Host-created OAuth URL as its return target.
-   * A login redirect reaches the PKCE authorization URL in the same isolated partition; an existing Uouo Work
+   * Open the canonical Uouo.work login page with the Host-created OAuth URL as its return target.
+   * A login redirect reaches the PKCE authorization URL in the same isolated partition; an existing Uouo.work
    * session continues to authorization when the login route redirects to the workbench.
    * @param authorizeUrl - Host-created OAuth URL validated against `origin`.
    * @param redirectUri - exact callback accepted for this attempt.
-   * @param origin - trusted Uouo Work origin.
+   * @param origin - trusted Uouo.work origin.
    * @param callbackOrigin - exact Desktop Host origin that receives the callback.
    * @param onUserClose - called when the user closes the active authorization window.
    * @param onAuthorizationLoadError - called when returning from login cannot load the PKCE URL.
    */
   async openAuthorization(authorizeUrl: string, redirectUri: string, origin: string, callbackOrigin: string,
     onUserClose?: () => void, onAuthorizationLoadError?: (error: unknown) => void): Promise<void> {
-    if (this.disposed) throw new Error('Uouo Work window manager is disposed')
+    if (this.disposed) throw new Error('Uouo.work window manager is disposed')
     const trustedOrigin = validateUouoOrigin(origin)
     const trustedCallbackOrigin = validateUouoOrigin(callbackOrigin)
     const authorize = new URL(authorizeUrl)
@@ -304,7 +304,7 @@ export class DesktopUouoWorkWindows {
       || authorize.searchParams.getAll('state').length !== 1
       || callback.origin !== trustedCallbackOrigin || callback.pathname !== '/uouo/oauth/callback'
       || callback.search !== '' || callback.hash !== '' || expectedState === null || expectedState.length < 32) {
-      throw new Error('Uouo Work authorization URL is invalid')
+      throw new Error('Uouo.work authorization URL is invalid')
     }
     authorize.searchParams.set('dsh_client', '1')
     this.closeAuthorization()
@@ -347,15 +347,15 @@ export class DesktopUouoWorkWindows {
     if (!window.isDestroyed()) { window.show(); window.focus() }
   }
 
-  /** Open the canonical Uouo Work login page in the system browser for a Desktop OAuth attempt.
+  /** Open the canonical Uouo.work login page in the system browser for a Desktop OAuth attempt.
    * @param authorizeUrl - Host-created OAuth URL validated against `origin`.
    * @param redirectUri - exact callback accepted for this attempt.
-   * @param origin - trusted Uouo Work origin.
+   * @param origin - trusted Uouo.work origin.
    * @param callbackOrigin - exact Desktop Host origin that receives the callback.
    */
   async openAuthorizationInSystemBrowser(authorizeUrl: string, redirectUri: string, origin: string,
     callbackOrigin: string): Promise<void> {
-    if (this.disposed) throw new Error('Uouo Work window manager is disposed')
+    if (this.disposed) throw new Error('Uouo.work window manager is disposed')
     const trustedOrigin = validateUouoOrigin(origin)
     const trustedCallbackOrigin = validateUouoOrigin(callbackOrigin)
     const authorize = new URL(authorizeUrl)
@@ -366,7 +366,7 @@ export class DesktopUouoWorkWindows {
       || authorize.searchParams.getAll('state').length !== 1
       || callback.origin !== trustedCallbackOrigin || callback.pathname !== '/uouo/oauth/callback'
       || callback.search !== '' || callback.hash !== '' || expectedState === null || expectedState.length < 32) {
-      throw new Error('Uouo Work authorization URL is invalid')
+      throw new Error('Uouo.work authorization URL is invalid')
     }
     await shell.openExternal(createUouoLoginUrl(authorize.href, trustedOrigin))
   }
@@ -382,14 +382,14 @@ export class DesktopUouoWorkWindows {
     return true
   }
 
-  /** Show a friendly local page instead of a blank Office view when Uouo Work is unreachable. */
+  /** Show a friendly local page instead of a blank Office view when Uouo.work is unreachable. */
   private async showServiceUnavailable(contents: WebContents, destination: string, reason: string): Promise<void> {
     if (this.office?.webContents !== contents || contents.isDestroyed() || this.showingUnavailable) return
     if (contents.getURL().includes(UOUO_UNAVAILABLE_PAGE)) return
     this.showingUnavailable = true
     try {
       await contents.loadFile(resolveUnavailablePagePath())
-      // The shared Uouo Work fallback page reads its state and actions from window.uouoDesktop.
+      // The shared Uouo.work fallback page reads its state and actions from window.uouoDesktop.
       const state = {
         mode: 'office',
         targetUrl: safeDisplayUrl(destination),
@@ -405,7 +405,7 @@ export class DesktopUouoWorkWindows {
         if (typeof init === 'function') void init()
       })()`)
     } catch (error) {
-      console.warn('desktop Uouo Work unavailable page failed to load', error)
+      console.warn('desktop Uouo.work unavailable page failed to load', error)
       if (this.office?.webContents === contents) this.closeOffice(true)
     }
   }
@@ -437,7 +437,7 @@ export class DesktopUouoWorkWindows {
     if (window !== undefined && !window.isDestroyed()) window.close()
   }
 
-  /** Copy the signed-in Uouo Work browser cookies into the main window session for cloud Host SSO. */
+  /** Copy the signed-in Uouo.work browser cookies into the main window session for cloud Host SSO. */
   async syncAccountSession(origin: string): Promise<void> {
     const trustedOrigin = validateUouoOrigin(origin)
     const source = session.fromPartition(UOUOWORK_PARTITION)
@@ -482,7 +482,7 @@ export class DesktopUouoWorkWindows {
     browserSession.flushStorageData()
   }
 
-  /** Attempt to sign out the Uouo Work browser session without blocking local sign-out. */
+  /** Attempt to sign out the Uouo.work browser session without blocking local sign-out. */
   async logoutBrowserSession(origin: string): Promise<void> {
     const trustedOrigin = validateUouoOrigin(origin)
     try {
@@ -492,10 +492,10 @@ export class DesktopUouoWorkWindows {
           signal: AbortSignal.timeout(10_000) },
       )
       if (response.type !== 'opaque' && !response.ok && response.status !== 401) {
-        throw new Error(`Uouo Work browser logout was refused (${response.status})`)
+        throw new Error(`Uouo.work browser logout was refused (${response.status})`)
       }
     } catch (error) {
-      console.warn('desktop Uouo Work browser logout could not be confirmed',
+      console.warn('desktop Uouo.work browser logout could not be confirmed',
         error instanceof Error ? error.name : 'non-error rejection')
     }
   }

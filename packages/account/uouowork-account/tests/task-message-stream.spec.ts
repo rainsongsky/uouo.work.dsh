@@ -8,7 +8,7 @@ import {
   taskHandoffEnvelopeSchema, taskMessageIdempotencyKey,
 } from '../src/protocol.ts'
 
-describe('Uouo Work Task message stream', () => {
+describe('Uouo.work Task message stream', () => {
   it('validates bounded creation and idempotent reuse of a task-linked replenishment record', () => {
     const response = { code: 0, message: 'success', data: { created: true, record: {
       id: 'a4b760dd-e108-4253-aac9-f142b903a810', scenario: 'inventory_replenishment', title: 'Stock review', sku: 'SKU-1',
@@ -31,7 +31,7 @@ describe('Uouo Work Task message stream', () => {
       kind: 'schedule-search', total: 1, records: [{ title: 'Supply review', participantCount: 2 }],
     })
     expect(() => parseCapabilityResult('business.schedules.search', { ...result, records: [{ ...result.records[0], privateNotes: 'secret' }] }))
-      .toThrow('Uouo Work returned an invalid capability result.')
+      .toThrow('Uouo.work returned an invalid capability result.')
   })
 
   it('parses schedule date-range queryContext with occurrence fields', () => {
@@ -50,7 +50,7 @@ describe('Uouo Work Task message stream', () => {
     })
     expect(() => parseCapabilityResult('uouowork.schedule.search', {
       ...result, queryContext: { ...result.queryContext, startDate: '2026/12/28' },
-    })).toThrow('Uouo Work returned an invalid capability result.')
+    })).toThrow('Uouo.work returned an invalid capability result.')
   })
 
   it('parses only bounded calendar busy intervals', () => {
@@ -60,10 +60,10 @@ describe('Uouo Work Task message stream', () => {
     })
     expect(() => parseCapabilityResult('calendar.conflicts.read', {
       conflicts: [{ ...result.conflicts[0], title: 'Private meeting' }],
-    })).toThrow('Uouo Work returned an invalid capability result.')
+    })).toThrow('Uouo.work returned an invalid capability result.')
     expect(() => parseCapabilityResult('calendar.conflicts.read', {
       conflicts: Array.from({ length: 501 }, () => result.conflicts[0]),
-    })).toThrow('Uouo Work returned an invalid capability result.')
+    })).toThrow('Uouo.work returned an invalid capability result.')
   })
 
   it('parses only the actor-authorized internal partner summary fields', () => {
@@ -73,7 +73,7 @@ describe('Uouo Work Task message stream', () => {
       kind: 'partner-search', records: [{ name: 'Acme Supply', roles: ['supplier'] }],
     })
     expect(() => parseCapabilityResult('business.partners.search', { ...result, records: [{ ...result.records[0], ownerMatrixUserId: '@member:uouo.work' }] }))
-      .toThrow('Uouo Work returned an invalid capability result.')
+      .toThrow('Uouo.work returned an invalid capability result.')
   })
 
   it('parses only the registered workflow template summary fields', () => {
@@ -83,7 +83,7 @@ describe('Uouo Work Task message stream', () => {
       kind: 'workflow-search', records: [{ templateId: 7, name: 'Supplier onboarding' }],
     })
     expect(() => parseCapabilityResult('business.workflows.search', { ...result, records: [{ ...result.records[0], approvalSecret: 'private' }] }))
-      .toThrow('Uouo Work returned an invalid capability result.')
+      .toThrow('Uouo.work returned an invalid capability result.')
   })
 
   it('parses only the registered internal product summary fields', () => {
@@ -93,7 +93,7 @@ describe('Uouo Work Task message stream', () => {
       kind: 'internal-product-search', records: [{ name: 'Industrial valve', sku: 'SKU-ACME-01' }],
     })
     expect(() => parseCapabilityResult('business.products.search', { ...result, records: [{ ...result.records[0], cost: 12 }] }))
-      .toThrow('Uouo Work returned an invalid capability result.')
+      .toThrow('Uouo.work returned an invalid capability result.')
   })
 
   it('validates and discards Agent event frames without returning them to the caller', async () => {

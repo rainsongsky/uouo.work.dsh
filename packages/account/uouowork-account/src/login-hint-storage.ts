@@ -1,9 +1,9 @@
-/** Local email hint restored by the Uouo Work login page. */
+/** Local email hint restored by the Uouo.work login page. */
 
 import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
 import { z } from 'zod'
 
-/** The only preference retained across unified Uouo Work sign-out. */
+/** The only preference retained across unified Uouo.work sign-out. */
 export const LAST_LOGIN_EMAIL_KEY = 'last-login-email'
 
 /** A bounded email address from a validated Uouo account profile. */

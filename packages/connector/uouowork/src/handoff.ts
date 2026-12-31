@@ -1,6 +1,6 @@
 import type { UouoAgentTaskSummary, UouoTaskPlanStatus } from '@deepseek-ai/dsh-uouowork-account/types'
 
-/** Result fields safe to display after Uouo Work creates or reads an owned Task. */
+/** Result fields safe to display after Uouo.work creates or reads an owned Task. */
 export interface UouoTaskHandoffResult {
   readonly taskId: string
   readonly domain?: NonNullable<UouoAgentTaskSummary['domain']>
@@ -20,8 +20,8 @@ export interface UouoTaskHandoffResult {
 }
 
 /** Project a server-owned Task summary without exposing its goal or internal events.
- * @param task - Task summary returned by Uouo Work.
- * @param serviceOrigin - validated Uouo Work origin used for the Task link.
+ * @param task - Task summary returned by Uouo.work.
+ * @param serviceOrigin - validated Uouo.work origin used for the Task link.
  * @returns safe status fields and the next user action.
  */
 export function toTaskHandoffResult(task: UouoAgentTaskSummary, serviceOrigin: string): UouoTaskHandoffResult {
@@ -29,16 +29,16 @@ export function toTaskHandoffResult(task: UouoAgentTaskSummary, serviceOrigin: s
   taskUrl.searchParams.set('taskId', task.taskId)
   taskUrl.searchParams.set('source', 'harness')
   const nextStep = task.status === 'draft'
-    ? 'Open this draft in Uouo Work and start it through the existing Agent task flow.'
+    ? 'Open this draft in Uouo.work and start it through the existing Agent task flow.'
     : task.status === 'waiting_approval'
       ? task.approval?.scope === 'plan'
-        ? 'Review and approve or reject the plan in Uouo Work. Harness reports approval state but cannot approve it.'
-        : 'Review and confirm the pending action in Uouo Work. Harness reports approval state but cannot approve it.'
+        ? 'Review and approve or reject the plan in Uouo.work. Harness reports approval state but cannot approve it.'
+        : 'Review and confirm the pending action in Uouo.work. Harness reports approval state but cannot approve it.'
       : task.status === 'waiting_user'
-        ? 'Answer the pending question in Uouo Work, then check this Task again.'
+        ? 'Answer the pending question in Uouo.work, then check this Task again.'
         : task.status === 'waiting_event'
-          ? 'Wait for the referenced business event in Uouo Work, then check this Task again.'
-          : 'Continue checking this Task in Uouo Work; its server status is authoritative.'
+          ? 'Wait for the referenced business event in Uouo.work, then check this Task again.'
+          : 'Continue checking this Task in Uouo.work; its server status is authoritative.'
   return {
     taskId: task.taskId, ...(task.domain === undefined ? {} : { domain: task.domain }),
     title: task.title, status: task.status,

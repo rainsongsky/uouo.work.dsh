@@ -39,7 +39,7 @@ export interface DesktopWelcomeBackend {
 export interface DesktopUouoAccountBackend {
   /** @returns validated origin used by Uouo Office and authorization windows. */
   getServiceOrigin(): Promise<string>
-  /** @returns a validated one-use Uouo Work session grant for the Office view. */
+  /** @returns a validated one-use Uouo.work session grant for the Office view. */
   createOfficeSessionHandoff(): Promise<UouoOfficeSessionHandoff>
   /** @returns current identity and tenant snapshot, without the Platform bearer. */
   getSnapshot(): Promise<UouoAccountSnapshot>
@@ -71,13 +71,13 @@ function object(value: unknown): value is Record<string, unknown> {
 function uouoSnapshot(value: unknown): UouoAccountSnapshot {
   if (!object(value) || (value.status !== 'signed-in' && value.status !== 'signed-out')
     || !Array.isArray(value.tenants) || !(value.activeTenantId === null || typeof value.activeTenantId === 'string')) {
-    throw new Error('desktop welcome: invalid Uouo Work account snapshot')
+    throw new Error('desktop welcome: invalid Uouo.work account snapshot')
   }
   const tenants = value.tenants.map((tenant): UouoAccountSnapshot['tenants'][number] => {
     if (!object(tenant) || typeof tenant.tenantId !== 'string' || typeof tenant.name !== 'string' || tenant.status !== 'active'
       || (tenant.tenantSlug !== undefined && typeof tenant.tenantSlug !== 'string')
       || (tenant.role !== undefined && typeof tenant.role !== 'string')) {
-      throw new Error('desktop welcome: invalid Uouo Work tenant')
+      throw new Error('desktop welcome: invalid Uouo.work tenant')
     }
     return { tenantId: brandString<UouoTenantId>(tenant.tenantId), name: tenant.name, status: 'active',
       ...(typeof tenant.tenantSlug === 'string' ? { tenantSlug: tenant.tenantSlug } : {}),
@@ -88,7 +88,7 @@ function uouoSnapshot(value: unknown): UouoAccountSnapshot {
     if (!object(value.user) || typeof value.user.id !== 'string' || typeof value.user.email !== 'string'
       || typeof value.user.name !== 'string'
       || (value.user.matrixUsername !== undefined && typeof value.user.matrixUsername !== 'string')) {
-      throw new Error('desktop welcome: invalid Uouo Work user')
+      throw new Error('desktop welcome: invalid Uouo.work user')
     }
     user = { id: brandString<UouoUserId>(value.user.id), email: value.user.email, name: value.user.name,
       ...(typeof value.user.matrixUsername === 'string' ? { matrixUsername: value.user.matrixUsername } : {}) }
@@ -98,7 +98,7 @@ function uouoSnapshot(value: unknown): UouoAccountSnapshot {
     if (!object(value.attempt) || typeof value.attempt.id !== 'string'
       || (value.attempt.phase !== 'waiting' && value.attempt.phase !== 'exchanging' && value.attempt.phase !== 'failed')
       || (value.attempt.message !== undefined && typeof value.attempt.message !== 'string')) {
-      throw new Error('desktop welcome: invalid Uouo Work login attempt')
+      throw new Error('desktop welcome: invalid Uouo.work login attempt')
     }
     attempt = { id: brandString<UouoLoginAttemptId>(value.attempt.id), phase: value.attempt.phase,
       ...(typeof value.attempt.message === 'string' ? { message: value.attempt.message } : {}) }
@@ -108,14 +108,14 @@ function uouoSnapshot(value: unknown): UouoAccountSnapshot {
 }
 
 function uouoOrigin(value: unknown): string {
-  if (typeof value !== 'string') throw new Error('desktop welcome: invalid Uouo Work origin')
+  if (typeof value !== 'string') throw new Error('desktop welcome: invalid Uouo.work origin')
   let url: URL
   try { url = new URL(value) }
-  catch { throw new Error('desktop welcome: invalid Uouo Work origin') }
+  catch { throw new Error('desktop welcome: invalid Uouo.work origin') }
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
   if (url.username || url.password || url.pathname !== '/' || url.search || url.hash
     || !(url.protocol === 'https:' || (loopback && url.protocol === 'http:'))) {
-    throw new Error('desktop welcome: invalid Uouo Work origin')
+    throw new Error('desktop welcome: invalid Uouo.work origin')
   }
   return url.origin
 }
@@ -136,7 +136,7 @@ function desktopUouoAccountBackend(
   ): Promise<UouoLoginRequest> => {
     const value = await call(method, args)
     if (!object(value) || typeof value.attemptId !== 'string' || typeof value.authorizeUrl !== 'string'
-      || typeof value.redirectUri !== 'string') throw new Error('desktop welcome: invalid Uouo Work login request')
+      || typeof value.redirectUri !== 'string') throw new Error('desktop welcome: invalid Uouo.work login request')
     const attemptId = brandString<UouoLoginAttemptId>(value.attemptId)
     try {
       const serviceOrigin = await getServiceOrigin()
@@ -145,12 +145,12 @@ function desktopUouoAccountBackend(
       if (authorizeUrl.origin !== serviceOrigin || authorizeUrl.username || authorizeUrl.password
         || redirectUri.origin !== callbackOrigin || redirectUri.pathname !== '/uouo/oauth/callback'
         || redirectUri.username || redirectUri.password || redirectUri.search || redirectUri.hash) {
-        throw new Error('desktop welcome: rejected Uouo Work login destination')
+        throw new Error('desktop welcome: rejected Uouo.work login destination')
       }
       return { attemptId, authorizeUrl: authorizeUrl.href, redirectUri: redirectUri.href }
     } catch (error) {
       await call('cancelLogin', { attemptId }).catch((cancelError: unknown) => {
-        console.error('desktop welcome: pending Uouo Work login could not be cleared',
+        console.error('desktop welcome: pending Uouo.work login could not be cleared',
           cancelError instanceof Error ? cancelError.name : 'non-error rejection')
       })
       throw error
@@ -182,7 +182,7 @@ function desktopUouoAccountBackend(
     async logout() {
       const value = await call('logout')
       if (!object(value) || (value.revocation !== 'confirmed' && value.revocation !== 'unconfirmed' && value.revocation !== 'no-session')) {
-        throw new Error('desktop welcome: invalid Uouo Work logout result')
+        throw new Error('desktop welcome: invalid Uouo.work logout result')
       }
       return { state: uouoSnapshot(value.state), revocation: value.revocation }
     },

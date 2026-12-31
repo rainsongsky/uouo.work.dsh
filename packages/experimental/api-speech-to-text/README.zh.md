@@ -27,7 +27,7 @@ kind: "package-reference"
 
 与语音服务定义和 Typert 组合。`maxAudioBytes` 与 `maxDurationSeconds` 限制接收的录音。浏览器 UI 启用时挂载本包生成的 `/remote` 贡献。
 
-Uouo Work 浏览器调用必须同时通过全局 endpoint 授权和由已验证用户、当前租户派生的必需范围授权。`configure()` 将 Provider 与语言偏好写入该账号的 Settings 范围。Provider 就绪状态和准备任务仍由 Host 共享，因此每个获准账号看到相同的 Provider 列表与准备状态。只有启动准备任务的账号和租户可以取消它；Host owner 可以取消任意任务。
+Uouo.work 浏览器调用必须同时通过全局 endpoint 授权和由已验证用户、当前租户派生的必需范围授权。`configure()` 将 Provider 与语言偏好写入该账号的 Settings 范围。Provider 就绪状态和准备任务仍由 Host 共享，因此每个获准账号看到相同的 Provider 列表与准备状态。只有启动准备任务的账号和租户可以取消它；Host owner 可以取消任意任务。
 
 Provider 失败时返回 `speech/transcription-failed`；Provider 抛出 `SpeechTranscriptionError` 时，详情的 `code` 携带其 `SpeechFailureCode`，`reason` 保留 Host 诊断信息。
 

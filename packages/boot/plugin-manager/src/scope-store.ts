@@ -35,7 +35,7 @@ const FILE_NAME = 'plugin-scopes.json'
 
 /**
  * Canonical account-and-tenant key shared with scoped settings and account access resources.
- * @param owner - Signed-in Uouo Work account and active tenant.
+ * @param owner - Signed-in Uouo.work account and active tenant.
  * @returns JSON-encoded origin, tenant, and user identity.
  */
 export function pluginScopeKey(owner: PluginScopeOwner): string {

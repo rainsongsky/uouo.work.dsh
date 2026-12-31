@@ -1,5 +1,5 @@
 ---
-description: "Model adapter for Uouo Work tenant AI Service Center catalogs and inference."
+description: "Model adapter for Uouo.work tenant AI Service Center catalogs and inference."
 kind: "package-reference"
 ---
 
@@ -21,7 +21,7 @@ This adapter registers the `uouowork` provider route with the `uouo.work` displa
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this plugin beside `@deepseek-ai/dsh-uouowork-account`, `@deepseek-ai/dsh-llm`, and an attachment provider. The plugin registers `uouowork` on `ctx.llm` with the `uouo.work` display name; model display names come from catalog `displayName` values. Each configured model appears once. When a tenant has a default model, that catalog row uses the `__tenant_default__` selection id and a localized badge; each request resolves the alias again against its Session tenant before inference. A live or historical Session's model picker, including a Session that is not currently live, reads the latest catalog for its resolved tenant without a select-to-bind badge. An unstarted top-level Session follows the active tenant after a switch; Sessions with conversation events keep their tenant binding. Old or inactive bindings migrate on use. The adapter rechecks model availability after selection.
+Mount this plugin beside `@deepseek-ai/dsh-uouowork-account`, `@deepseek-ai/dsh-llm`, and an attachment provider. The plugin registers `uouowork` on `ctx.llm` with the `uouo.work` display name; model display names come from catalog `displayName` values. Each configured model appears once. When a tenant has a default model, that catalog row uses the `__tenant_default__` selection id, carries `isDefault`, and shows a localized badge; each request resolves the alias again against its Session tenant before inference. New Sessions use this Session-bound route until the user records another selection. A live or historical Session's model picker, including a Session that is not currently live, reads the latest catalog for its resolved tenant without a select-to-bind badge. An unstarted top-level Session follows the active tenant after a switch; Sessions with conversation events keep their tenant binding. Old or inactive bindings migrate on use. The adapter rechecks model availability after selection.
 
 Generation requires `GenerateOptions.sessionId`. A missing or unbound Session fails closed. The adapter maps messages, system text, tools, tool results, tool calls, temperature, maximum output tokens, and reasoning effort to the Uouo completion API. It sends the Harness User-Agent and uses the Session tenant for the whole request. Vision-capable catalog entries accept image attachments as data URLs. The non-streaming endpoint's complete result is emitted as text and tool-call chunks with provider usage when available.
 

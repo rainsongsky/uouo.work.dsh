@@ -9,9 +9,9 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Add the **/side** command, a **Side conversation** card on the right-Sidebar Start page, a **Side conversation** action on the floating text-selection pill, and the `sidechat.new` shortcut (`⌥ ⌘ S` on macOS, `Ctrl + Alt + S` on Windows). Each forks the conversation at its latest event through `sidechat.fork` and opens the child as a right-Sidebar tab beside the active conversation, with the Chat view, composer and message actions. The child records `origin: 'side'` and its source Session, so the left sidebar omits it and the source's Session panel lists it. Default profiles do not install this plugin.
+Add `/side`, a Start card, a text-selection action, and the `sidechat.new` shortcut (`⌥ ⌘ S` on macOS; `Ctrl + Alt + S` on Windows). It forks the latest event into a child Session and opens it as a right-sidebar tab with Chat, composer, and message actions. The child records its source Session and side origin, stays out of the left sidebar, and appears in the source Session panel. Default profiles omit this plugin.
 
-The Remote declares the source Session for `fork` and the child Session for `archiveUnused`. A signed Uouo Work user can use these actions only for Sessions admitted by that user's active tenant access policy.
+`fork` declares the source Session; `archiveUnused` declares the child. Signed Uouo.work users can use either action only for Sessions allowed by their active tenant policy.
 
 ## Table of Contents
 

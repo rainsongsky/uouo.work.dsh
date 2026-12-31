@@ -1,8 +1,8 @@
-/** Stable failures raised by Uouo Work account and tenant requests. */
+/** Stable failures raised by Uouo.work account and tenant requests. */
 
 import { HarnessError } from '@deepseek-ai/dsh-error'
 
-/** Machine-readable Uouo Work service failures. */
+/** Machine-readable Uouo.work service failures. */
 export type UouoAccountErrorCode =
   | 'UOUO_SIGN_IN_REQUIRED'
   | 'UOUO_LOGIN_IN_PROGRESS'
@@ -31,9 +31,9 @@ export type UouoAccountErrorCode =
 
 /** Error with a stable code for account, tenant, and inference consumers. */
 export class UouoAccountError extends HarnessError {
-  /** Delay requested by Uouo Work before another request, when supplied. */
+  /** Delay requested by Uouo.work before another request, when supplied. */
   readonly retryAfterMs: number | undefined
-  /** Whether retrying the same Uouo Work request can succeed after a service-side failure. */
+  /** Whether retrying the same Uouo.work request can succeed after a service-side failure. */
   readonly transient: boolean
 
   /**

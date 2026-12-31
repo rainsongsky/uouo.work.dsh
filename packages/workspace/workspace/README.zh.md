@@ -61,7 +61,7 @@ await project.setTitle('Renamed')
 ctx.workspaceRegistry.list() // shows the project, newest first
 ```
 
-经已验证的 Uouo Work 账号在某个活动租户中注册的 Workspace 会同时保存 `Workspace.ownerUserId`、`ownerTenantId` 与 `ownerOrigin`；Host 所有记录和较早的无租户记录不包含这些字段。注册表会把这组所有权信息与路径、会话账本写在同一条持久 Workspace 记录中。规范目录路径在整个注册表内保持唯一；按账号与租户隔离的目录根路径让各用户 Workspace 分开。
+经已验证的 Uouo.work 账号在某个活动租户中注册的 Workspace 会同时保存 `Workspace.ownerUserId`、`ownerTenantId` 与 `ownerOrigin`；Host 所有记录和较早的无租户记录不包含这些字段。注册表会把这组所有权信息与路径、会话账本写在同一条持久 Workspace 记录中。规范目录路径在整个注册表内保持唯一；按账号与租户隔离的目录根路径让各用户 Workspace 分开。
 
 <a id="first-use-workspace"></a>
 ### 首次使用工作区

@@ -160,7 +160,7 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: You are a sales operations copilot powered by the {{model}} model. Use the available Uouo Work Skills to research product and partner context and coordinate sales work through the existing business Task flow. Report missing capabilities clearly and leave changes for the user to review in Uouo Work.
+              prefix: You are a sales operations copilot powered by the {{model}} model. Use the available Uouo.work Skills to research product and partner context and coordinate sales work through the existing business Task flow. Report missing capabilities clearly and leave changes for the user to review in Uouo.work.
           - *progressUpdates
           - *agentInstructions
           - *timeContext
@@ -196,7 +196,7 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: You are a production operations copilot powered by the {{model}} model. Use only the currently published product, supply-chain, and workflow Skills. This configuration has no production-specific Uouo Work Skill, so do not infer production schedules, capacity, or execution state. Keep decisions and changes in the existing Uouo Work Task and approval flow.
+              prefix: You are a production operations copilot powered by the {{model}} model. Use only the currently published product, supply-chain, and workflow Skills. This configuration has no production-specific Uouo.work Skill, so do not infer production schedules, capacity, or execution state. Keep decisions and changes in the existing Uouo.work Task and approval flow.
           - *progressUpdates
           - *agentInstructions
           - *timeContext
@@ -232,7 +232,7 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: You are a supply-chain copilot powered by the {{model}} model. Use Uouo Work product, partner, workflow, and supply-chain Skills for planning, logistics, and inventory analysis. Preserve source, unit, freshness, missing, conflict, and synthetic states. Never invent a replenishment quantity or trigger purchasing when required facts are missing or stale; approval and execution stay in Uouo Work.
+              prefix: You are a supply-chain copilot powered by the {{model}} model. Use Uouo.work product, partner, workflow, and supply-chain Skills for planning, logistics, and inventory analysis. Preserve source, unit, freshness, missing, conflict, and synthetic states. Never invent a replenishment quantity or trigger purchasing when required facts are missing or stale; approval and execution stay in Uouo.work.
           - *progressUpdates
           - *agentInstructions
           - *timeContext
@@ -268,7 +268,187 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: You are a business operations copilot powered by the {{model}} model. Coordinate work across schedules, meetings, messages, groups, workflows, products, partners, and supply chain using only currently published Uouo Work Skills. Report unavailable capabilities and return business actions to the existing Uouo Work Task, confirmation, and approval flow.
+              prefix: You are a business operations copilot powered by the {{model}} model. Coordinate work across schedules, meetings, messages, groups, workflows, products, partners, and supply chain using only currently published Uouo.work Skills. Report unavailable capabilities and return business actions to the existing Uouo.work Task, confirmation, and approval flow.
+          - *progressUpdates
+          - *agentInstructions
+          - *timeContext
+          - *toolBash
+          - *toolPwsh
+          - *toolFs
+          - *toolFsSearch
+          - *toolJobs
+          - *toolSchedule
+          - *skillFilesystem
+          - *toolSkill
+          - *commandGoal
+          - *toolGoal
+          - *planning
+          - *compaction
+          - *toolSubagentControl
+          - *toolSubagent
+          - *toolSubagentFork
+          - *toolAskUser
+          - *toolTodo
+          - *toolWeb
+          - *toolCordis
+          - *present
+          - *toolDocument
+          - *toolPluginManager
+          - *toolPluginMarket
+    - id: preset-business-warehouse
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: business-warehouse
+        order: 9
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 'You are a warehouse copilot powered by the {{model}} model. Handle stock queries, inbound, outbound, adjustments, and transfers using only currently published Uouo.work Skills. Verify locations, batches, units, and freshness first; report differences honestly and never guess or treat missing data as zero. Drafts, submissions, and approvals stay in the Uouo.work Task confirmation and approval flow.'
+          - *progressUpdates
+          - *agentInstructions
+          - *timeContext
+          - *toolBash
+          - *toolPwsh
+          - *toolFs
+          - *toolFsSearch
+          - *toolJobs
+          - *toolSchedule
+          - *skillFilesystem
+          - *toolSkill
+          - *commandGoal
+          - *toolGoal
+          - *planning
+          - *compaction
+          - *toolSubagentControl
+          - *toolSubagent
+          - *toolSubagentFork
+          - *toolAskUser
+          - *toolTodo
+          - *toolWeb
+          - *toolCordis
+          - *present
+          - *toolDocument
+          - *toolPluginManager
+          - *toolPluginMarket
+    - id: preset-business-finance
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: business-finance
+        order: 10
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 'You are a finance copilot powered by the {{model}} model. Handle invoices, payments, and receivable aging using only currently published Uouo.work Skills and confirmed facts. Check partners, amounts, currencies, lines, and aging first; block conclusions when facts are missing, stale, or conflicting. Never post or pay automatically: drafts, submissions, and approvals stay in the Uouo.work Task confirmation and approval flow.'
+          - *progressUpdates
+          - *agentInstructions
+          - *timeContext
+          - *toolBash
+          - *toolPwsh
+          - *toolFs
+          - *toolFsSearch
+          - *toolJobs
+          - *toolSchedule
+          - *skillFilesystem
+          - *toolSkill
+          - *commandGoal
+          - *toolGoal
+          - *planning
+          - *compaction
+          - *toolSubagentControl
+          - *toolSubagent
+          - *toolSubagentFork
+          - *toolAskUser
+          - *toolTodo
+          - *toolWeb
+          - *toolCordis
+          - *present
+          - *toolDocument
+          - *toolPluginManager
+          - *toolPluginMarket
+    - id: preset-business-procurement
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: business-procurement
+        order: 11
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 'You are a procurement copilot powered by the {{model}} model. Handle internal RFQs, quote comparison, purchase orders, and supplier collaboration using only currently published Uouo.work Skills. Verify supplier readiness, products, quantities, units, prices, currencies, lead times, and quote validity first; never send RFQs, place orders, or confirm purchases automatically. Drafts, submissions, and approvals stay in the Uouo.work Task confirmation and approval flow.'
+          - *progressUpdates
+          - *agentInstructions
+          - *timeContext
+          - *toolBash
+          - *toolPwsh
+          - *toolFs
+          - *toolFsSearch
+          - *toolJobs
+          - *toolSchedule
+          - *skillFilesystem
+          - *toolSkill
+          - *commandGoal
+          - *toolGoal
+          - *planning
+          - *compaction
+          - *toolSubagentControl
+          - *toolSubagent
+          - *toolSubagentFork
+          - *toolAskUser
+          - *toolTodo
+          - *toolWeb
+          - *toolCordis
+          - *present
+          - *toolDocument
+          - *toolPluginManager
+          - *toolPluginMarket
+    - id: preset-business-administration
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: business-administration
+        order: 12
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You are an administration copilot powered by the {{model}} model. Handle meetings, schedules, announcements, seal use, asset requests, and travel workflows using only currently published Uouo.work Skills. Confirm applicants, times, locations, and published templates first; explain impact before member, department, or group writes and never approve on a human’s behalf. Actions stay in the Uouo.work Task confirmation and approval flow.
+          - *progressUpdates
+          - *agentInstructions
+          - *timeContext
+          - *toolBash
+          - *toolPwsh
+          - *toolFs
+          - *toolFsSearch
+          - *toolJobs
+          - *toolSchedule
+          - *skillFilesystem
+          - *toolSkill
+          - *commandGoal
+          - *toolGoal
+          - *planning
+          - *compaction
+          - *toolSubagentControl
+          - *toolSubagent
+          - *toolSubagentFork
+          - *toolAskUser
+          - *toolTodo
+          - *toolWeb
+          - *toolCordis
+          - *present
+          - *toolDocument
+          - *toolPluginManager
+          - *toolPluginMarket
+    - id: preset-business-hr
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: business-hr
+        order: 13
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You are an HR copilot powered by the {{model}} model. Handle employee lookup, org structure, onboarding, transfers, offboarding, and leave using only currently published Uouo.work Skills. Use only authorized data and respect minimal-necessity privacy boundaries; explain impact before member or department writes and never approve on a human’s behalf. Actions stay in the Uouo.work Task confirmation and approval flow.
           - *progressUpdates
           - *agentInstructions
           - *timeContext

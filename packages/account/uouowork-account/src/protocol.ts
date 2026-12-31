@@ -1,4 +1,4 @@
-/** Uouo Work wire schemas and request helpers used only by the Host service. */
+/** Uouo.work wire schemas and request helpers used only by the Host service. */
 
 import type { ServerResponse } from 'node:http'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
@@ -47,7 +47,7 @@ const platformErrorEnvelopeSchema = z.object({
   error: z.object({ code: z.string().regex(/^[A-Z][A-Z0-9_]{0,79}$/u) }).loose(),
 }).loose()
 
-/** Validate the account preferences shared with the Uouo Work account menu. */
+/** Validate the account preferences shared with the Uouo.work account menu. */
 export const accountPreferencesSchema: z.ZodType<UouoAccountPreferences> = z.object({
   displayLanguage: z.enum(['en-US', 'zh-CN']).optional(),
   themeMode: z.enum(['system', 'light', 'dark']).optional(),
@@ -58,13 +58,13 @@ export const accountPreferencesEnvelopeSchema = z.object({
   success: z.literal(true), data: accountPreferencesSchema,
 })
 
-/** Validate the Agent runtime selected by one Uouo Work tenant. */
+/** Validate the Agent runtime selected by one Uouo.work tenant. */
 export const agentModeRuntimeEnvelopeSchema: z.ZodType<{ success: true; data: { runtime: UouoAgentModeRuntime } }> = z.object({
   success: z.literal(true),
   data: z.object({ runtime: z.enum(['uouo_work_native', 'deepseek_harness']) }).strict(),
 }).strict()
 
-/** Validate a nonempty preference patch before sending it to Uouo Work. */
+/** Validate a nonempty preference patch before sending it to Uouo.work. */
 export const accountPreferencesPatchSchema = accountPreferencesSchema.refine(value => Object.keys(value).length > 0)
 
 const hostConnectionSchema: z.ZodType<UouoHostConnection> = z.object({
@@ -87,7 +87,7 @@ export const hostConnectionEnvelopeSchema: z.ZodType<{ success: true; data: Uouo
   success: z.literal(true), data: hostConnectionSchema,
 }).strict()
 
-/** Validate a short-lived Host-link challenge returned by Uouo Work. */
+/** Validate a short-lived Host-link challenge returned by Uouo.work. */
 export const hostLinkChallengeEnvelopeSchema: z.ZodType<{ success: true; data: UouoHostLinkChallenge }> = z.object({
   success: z.literal(true),
   data: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/u), expiresAt: z.iso.datetime({ offset: true }) }).strict(),
@@ -145,7 +145,7 @@ export const capabilityCatalogSchema = z.object({
       requiresConfirmation: z.boolean(), inputSchema: z.record(z.string(), jsonValueSchema),
     })),
     skills: z.array(z.object({
-      id: z.string().min(1), kind: z.enum(['skill', 'expert', 'plugin']), version: z.string().min(1),
+      id: z.string().min(1), kind: z.enum(['skill', 'expert', 'plugin', 'copilot']), version: z.string().min(1),
       name: z.string(), description: z.string(), instructions: z.string(), instructionsAvailable: z.boolean(),
       capabilityIds: z.array(z.string()),
       businessDomains: z.array(z.string().min(1).max(80)).max(16).optional(),
@@ -160,7 +160,7 @@ export const capabilityCatalogSchema = z.object({
 /** Validate the generic execute success envelope before selecting its output schema by capability id. */
 export const capabilityEnvelopeSchema = z.object({ success: z.literal(true), data: z.unknown() })
 
-/** Validate safe task metadata returned by the Uouo Work Harness Task API. */
+/** Validate safe task metadata returned by the Uouo.work Harness Task API. */
 export const taskHandoffEnvelopeSchema = z.object({
   success: z.literal(true),
   data: z.object({
@@ -196,7 +196,7 @@ export const taskHandoffEnvelopeSchema = z.object({
   }
 })
 
-/** Validate one supply-chain fact response from an owned Uouo Work Task record. */
+/** Validate one supply-chain fact response from an owned Uouo.work Task record. */
 const supplyChainFactsDataSchema = z.object({
   scenario: z.enum(['inventory_replenishment', 'inventory_transfer', 'procurement']),
   source: z.enum(['live_replenishment_facts', 'live_transfer_facts', 'recorded_procurement_plan']),
@@ -242,7 +242,7 @@ const supplyChainFactsDataSchema = z.object({
   }
 })
 
-/** Validate the scenario-specific facts projection returned for an owned Uouo Work Task record. */
+/** Validate the scenario-specific facts projection returned for an owned Uouo.work Task record. */
 export const supplyChainFactsEnvelopeSchema = z.object({
   code: z.literal(0), message: z.string(), data: supplyChainFactsDataSchema,
 }).strict()
@@ -257,7 +257,7 @@ export const supplyChainDecisionEnvelopeSchema = z.object({
   }).strict(),
 }).strict()
 
-/** Validate a bounded two-location transfer proposal from the Uouo Work rules service. */
+/** Validate a bounded two-location transfer proposal from the Uouo.work rules service. */
 export const supplyChainTransferProposalEnvelopeSchema = z.object({
   code: z.literal(0), message: z.string(), data: z.object({
     record: z.object({ id: z.uuid(), scenario: z.literal('inventory_transfer'), sku: z.string().max(120),
@@ -279,7 +279,7 @@ export const supplyChainTransferExecutionEnvelopeSchema = z.object({
   }).strict(),
 }).strict()
 
-/** Validate bounded Uouo Work procurement execution status without event contents. */
+/** Validate bounded Uouo.work procurement execution status without event contents. */
 export const supplyChainProcurementExecutionEnvelopeSchema = z.object({
   code: z.literal(0), message: z.string(), data: z.object({
     action: z.enum(['submit', 'reconcile']), status: z.string().max(80), decisionEventId: z.uuid(),
@@ -304,7 +304,7 @@ export const supplyChainExecutionReceiptEnvelopeSchema = z.object({
   }),
 }).strict()
 
-/** Validate the bounded Uouo Work procurement proposal without decision event contents. */
+/** Validate the bounded Uouo.work procurement proposal without decision event contents. */
 export const supplyChainProcurementProposalEnvelopeSchema = z.object({
   code: z.literal(0), message: z.string(), data: z.object({
     record: z.object({ id: z.uuid(), scenario: z.literal('procurement'), sku: z.string().max(120),
@@ -348,7 +348,7 @@ export const supplyChainRecordCreateEnvelopeSchema = z.object({
   }).strict(),
 }).strict()
 
-/** Close a Uouo Work Agent event stream without exposing its private event frames to Harness.
+/** Close a Uouo.work Agent event stream without exposing its private event frames to Harness.
  * @param response - successful response from the Agent Task message endpoint.
  * @returns whether the response has the expected event-stream content type.
  */
@@ -361,7 +361,7 @@ export async function discardTaskMessageEventStream(response: Response): Promise
 
 /** Derive a bounded idempotency key for one Harness Task message.
  * @param sessionId - Harness Session that owns the request.
- * @param taskId - Uouo Work Task receiving the message.
+ * @param taskId - Uouo.work Task receiving the message.
  * @param requestId - stable Harness tool call identifier.
  * @returns a fixed-length key scoped to the Session, Task, and tool call.
  */
@@ -473,8 +473,8 @@ export function completionValue(data: z.infer<typeof completionSchema>['data']):
   }
 }
 
-/** Canonical `uouowork.<domain>.<action>` ID -> registered internal Uouo Work capability ID.
- * Mirrors `CAPABILITY_ID_ALIASES` in `server/domain/capabilityNaming.ts` of uouo.work.chat.
+/** Previous-generation canonical `uouowork.<domain>.<action>` ID -> registered internal Uouo.work capability ID.
+ * Kept as a compatibility alias beside the current module-style IDs in `LEGACY_CAPABILITY_ID_BY_MODULE`.
  */
 export const LEGACY_CAPABILITY_ID_BY_CANONICAL: Readonly<Record<string, string>> = Object.freeze({
   'uouowork.activity.create': 'activity.create',
@@ -654,14 +654,206 @@ export const LEGACY_CAPABILITY_ID_BY_CANONICAL: Readonly<Record<string, string>>
   'uouowork.workflow.update': 'business.workflows.update',
 })
 
-/** Resolve a canonical `uouowork.*` ID (or legacy alias) to the registered internal ID. */
+/**
+ * Module-style canonical `<module>:<object>:<action>` ID -> registered internal Uouo.work capability ID.
+ * Mirrors `MODULE_CAPABILITY_IDS` in `shared/agentCapabilityCanonicalIds.ts` of uouo.work.chat;
+ * the platform serves these IDs as the canonical catalog names and keeps `uouowork.*` as aliases.
+ */
+export const LEGACY_CAPABILITY_ID_BY_MODULE: Readonly<Record<string, string>> = Object.freeze({
+  'contact:member:search': 'business.members.search',
+  'contact:member:detail': 'business.members.detail',
+  'contact:member:update': 'business.members.update',
+  'contact:member:invite': 'business.members.invite',
+  'contact:member:remove': 'business.members.remove',
+  'directory:organization:summary': 'business.organization.summary',
+  'directory:department:search': 'business.departments.search',
+  'directory:department:detail': 'business.departments.detail',
+  'directory:department:create': 'business.departments.create',
+  'directory:department:update': 'business.departments.update',
+  'directory:department:archive': 'business.departments.archive',
+  'directory:product:search': 'business.products.search',
+  'directory:product:detail': 'business.products.detail',
+  'directory:product:update': 'business.products.update',
+  'directory:product:archive': 'business.products.archive',
+  'directory:product:match': 'product.search',
+  'directory:product:create': 'product.create',
+  'directory:product.external:search': 'product.external.search',
+  'directory:partner:search': 'business.partners.search',
+  'directory:partner:detail': 'business.partners.detail',
+  'directory:partner:archive': 'business.partners.archive',
+  'directory:partner:create': 'partner.create',
+  'directory:partner:update': 'partner.update',
+  'directory:partner:read': 'partner.read',
+  'directory:partner.product_relation:search': 'partner.product_relation.search',
+  'directory:partner.candidate:read': 'partner.candidate.read',
+  'directory:partner.candidate:search': 'partner.candidates.search',
+  'directory:partner.contact:update': 'partner.contact.update',
+  'directory:customer.external:search': 'customer.external.search',
+  'directory:supplier.external:search': 'supplier.external.search',
+  'collab:group:list': 'group.list',
+  'collab:group:read': 'group.read',
+  'collab:group.public:search': 'group.public.search',
+  'collab:group.public:join': 'group.public.join',
+  'collab:group:create': 'group.create',
+  'collab:group:update': 'group.update',
+  'collab:group.members:search': 'group.members.search',
+  'collab:group.members:invite': 'group.members.invite',
+  'collab:group.members:remove': 'group.members.remove',
+  'collab:group.members.status:read': 'group.members.status.read',
+  'collab:group:leave': 'group.leave',
+  'collab:group:dissolve': 'group.dissolve',
+  'collab:group.request:create': 'group.request.create',
+  'message:room.unread:list': 'room.unread.list',
+  'message:room.group:filter': 'room.group.filter',
+  'message:room.messages:search': 'room.messages.search',
+  'message:room.message:send': 'room.message.send',
+  'message:room.message:broadcast': 'room.message.broadcast',
+  'message:room.message:edit': 'room.message.edit',
+  'message:room.message:redact': 'room.message.redact',
+  'message:direct.message:send': 'direct.message.send',
+  'meeting:video:create': 'video.meeting.create',
+  'calendar:schedule:search': 'business.schedules.search',
+  'calendar:schedule:detail': 'business.schedules.detail',
+  'calendar:schedule:create': 'platform.schedule.create',
+  'calendar:schedule:update': 'platform.schedule.update',
+  'calendar:schedule:archive': 'business.schedules.archive',
+  'calendar:schedule:cancel': 'business.schedules.cancel',
+  'calendar:conflict:read': 'calendar.conflicts.read',
+  'calendar:meeting:create': 'calendar.meeting.create',
+  'workflow:definition:search': 'business.workflows.search',
+  'workflow:definition:detail': 'business.workflows.detail',
+  'workflow:draft:create': 'workflow.draft.create',
+  'workflow:instance:start': 'workflow.start',
+  'workflow:instance:attach': 'workflow.attach',
+  'workflow:definition:update': 'business.workflows.update',
+  'workflow:definition:archive': 'business.workflows.archive',
+  'automation:task:search': 'business.automations.search',
+  'automation:task:detail': 'business.automations.detail',
+  'automation:task:create': 'business.automations.create',
+  'automation:task:update': 'business.automations.update',
+  'automation:task:delete': 'business.automations.delete',
+  'supply_chain:record:list': 'business.supply_chain.records.list',
+  'supply_chain:record:detail': 'business.supply_chain.records.detail',
+  'procurement:draft:prepare': 'procurement.draft.prepare',
+  'procurement:draft:read': 'procurement.draft.read',
+  'procurement:order:read': 'procurement.order.read',
+  'procurement:order:search': 'procurement.order.search',
+  'procurement:receipt:read': 'procurement.receipt.read',
+  'procurement:rfq:create': 'procurement.rfq.create',
+  'procurement:rfq.quote:ingest': 'procurement.rfq.quote.ingest',
+  'procurement:order:submit': 'procurement.submit.approved',
+  'task:artifact:create': 'task.artifact.create',
+  'task:document:read': 'task.document.read',
+  'task:selected_context:read': 'platform.selected_context.read',
+  'knowledge:bases:list': 'knowledge.bases.list',
+  'knowledge:documents:list': 'knowledge.documents.list',
+  'knowledge:document:read': 'knowledge.document.read',
+  'knowledge:collection:search': 'knowledge.search',
+  'help:docs:search': 'help.docs.search',
+  'app:draft:inspect': 'app.draft.inspect',
+  'app:draft:write': 'app.draft.write',
+  'image:asset:generate': 'image.generate',
+  'activity:followup:list': 'activity.list',
+  'activity:followup:create': 'activity.create',
+  'crm:activity:create': 'crm.activity.create',
+  'crm:activity:list': 'crm.activity.list',
+  'crm:lead:read': 'crm.lead.read',
+  'crm:lead:search': 'crm.lead.search',
+  'sales:customer_order_count:aggregate': 'sales.customer_order_count.aggregate',
+  'sales:order:read': 'sales.order.read',
+  'sales:order:search': 'sales.order.search',
+  'sales:order.stats:aggregate': 'sales.order.stats.aggregate',
+  'sales:quote.draft:prepare': 'sales.quote.draft.prepare',
+  'sales:quote.draft:read': 'sales.quote.draft.read',
+  'sales:order:submit': 'sales.order.submit.approved',
+  'sales:order.receipt:read': 'sales.order.receipt.read',
+  'quote:odoo:sync': 'quote.odoo.sync',
+  'quote:order:confirm': 'quote.order.confirm',
+  'internal:demand_case:create': 'internal.demand_case.create',
+  'internal:quote_draft:create': 'internal.quote_draft.create',
+  'erp:draft:sync': 'erp.draft.sync',
+  'finance:invoice.draft:prepare': 'finance.invoice.draft.prepare',
+  'finance:invoice.draft:read': 'finance.invoice.draft.read',
+  'finance:invoice:submit': 'finance.invoice.submit.approved',
+  'finance:invoice.receipt:read': 'finance.invoice.receipt.read',
+  'finance:payment.draft:prepare': 'finance.payment.draft.prepare',
+  'finance:payment.draft:read': 'finance.payment.draft.read',
+  'finance:payment:submit': 'finance.payment.submit.approved',
+  'finance:payment.receipt:read': 'finance.payment.receipt.read',
+  'inventory:delivery:create': 'inventory.delivery.create',
+  'inventory:move:search': 'inventory.move.search',
+  'inventory:stock:read': 'inventory.stock.read',
+  'inventory:stock:search': 'inventory.stock.search',
+  'inventory:transfer.draft:create': 'inventory.transfer.draft.create',
+  'inventory:transfer.draft:read': 'inventory.transfer.draft.read',
+  'inventory:transfer.receipt:read': 'inventory.transfer.receipt.read',
+  'inventory:transfer:submit': 'inventory.transfer.submit.approved',
+  'inventory:delivery.draft:prepare': 'inventory.delivery.draft.prepare',
+  'inventory:delivery.draft:read': 'inventory.delivery.draft.read',
+  'inventory:delivery:submit': 'inventory.delivery.submit.approved',
+  'inventory:delivery.receipt:read': 'inventory.delivery.receipt.read',
+  'inventory:inbound.draft:prepare': 'inventory.inbound.draft.prepare',
+  'inventory:inbound.draft:read': 'inventory.inbound.draft.read',
+  'inventory:inbound:submit': 'inventory.inbound.submit.approved',
+  'inventory:inbound.receipt:read': 'inventory.inbound.receipt.read',
+  'inventory:adjustment.draft:prepare': 'inventory.adjustment.draft.prepare',
+  'inventory:adjustment.draft:read': 'inventory.adjustment.draft.read',
+  'inventory:adjustment:submit': 'inventory.adjustment.submit.approved',
+  'inventory:adjustment.receipt:read': 'inventory.adjustment.receipt.read',
+  'manufacturing:bom:read': 'manufacturing.bom.read',
+  'manufacturing:bom:search': 'manufacturing.bom.search',
+  'manufacturing:production.draft:prepare': 'manufacturing.production.draft.prepare',
+  'manufacturing:production.draft:read': 'manufacturing.production.draft.read',
+  'manufacturing:production:submit': 'manufacturing.production.submit.approved',
+  'manufacturing:production.receipt:read': 'manufacturing.production.receipt.read',
+  'master:customer:search': 'master.customer.search',
+  'master:location:search': 'master.location.search',
+  'master:partner:read': 'master.partner.read',
+  'master:product:read': 'master.product.read',
+  'master:product:search': 'master.product.search',
+  'master:supplier:search': 'master.supplier.search',
+  'master:uom:list': 'master.uom.list',
+  'master:warehouse:search': 'master.warehouse.search',
+  'reporting:finance.receivable:read': 'reporting.finance.receivable.read',
+  'reporting:inventory.summary:read': 'reporting.inventory.summary.read',
+  'reporting:procurement.summary:read': 'reporting.procurement.summary.read',
+  'reporting:sales.summary:read': 'reporting.sales.summary.read',
+  'browser:public:run': 'browser.run',
+  'browser:public:interact': 'browser.interact',
+  'browser:local:read': 'browser.local.read',
+  'browser:local:interact': 'browser.local.interact',
+  'browser:qa:run': 'browser.qa.run',
+  'browser:qa.session:run': 'browser.qa.session.run',
+  'browser:qa.session:adaptive': 'browser.qa.session.adaptive',
+  'google:drive:search': 'google.drive.search',
+  'google:docs:read': 'google.docs.read',
+  'google:mail:search': 'google.mail.search',
+  'google:mail:read': 'google.mail.read',
+  'microsoft:drive:search': 'microsoft.drive.search',
+  'microsoft:drive:read': 'microsoft.drive.read',
+  'microsoft:mail:search': 'microsoft.mail.search',
+  'microsoft:mail:read': 'microsoft.mail.read',
+  'human:handoff:create': 'human.handoff.create',
+  'agent:delegate:readonly': 'agent.delegate.readonly',
+  'mcp:tool:invoke': 'mcp.invoke',
+})
+
+/**
+ * Resolve a module-style, `uouowork.*`, or legacy internal capability ID to the registered internal ID.
+ * @param capabilityId - public, canonical, or legacy capability identifier.
+ * @returns the registered internal capability ID, or the input when no alias is registered.
+ */
 export function normalizeCapabilityId(capabilityId: string): string {
-  return LEGACY_CAPABILITY_ID_BY_CANONICAL[capabilityId] ?? capabilityId
+  return LEGACY_CAPABILITY_ID_BY_CANONICAL[capabilityId] ?? LEGACY_CAPABILITY_ID_BY_MODULE[capabilityId] ?? capabilityId
 }
 
 function withCanonicalCapabilityIds(legacyCapabilityIds: readonly string[]): ReadonlySet<string> {
   const canonicalByLegacy = new Map<string, string[]>()
-  for (const [canonical, legacy] of Object.entries(LEGACY_CAPABILITY_ID_BY_CANONICAL)) {
+  const entries = [
+    ...Object.entries(LEGACY_CAPABILITY_ID_BY_CANONICAL),
+    ...Object.entries(LEGACY_CAPABILITY_ID_BY_MODULE),
+  ]
+  for (const [canonical, legacy] of entries) {
     const aliases = canonicalByLegacy.get(legacy) ?? []
     aliases.push(canonical)
     canonicalByLegacy.set(legacy, aliases)
@@ -669,7 +861,7 @@ function withCanonicalCapabilityIds(legacyCapabilityIds: readonly string[]): Rea
   return new Set([...legacyCapabilityIds, ...legacyCapabilityIds.flatMap(id => canonicalByLegacy.get(id) ?? [])])
 }
 
-/** Directly executable Uouo Work write capabilities exposed to Harness Sessions.
+/** Directly executable Uouo.work write capabilities exposed to Harness Sessions.
  * Matrix-delegated message/group/meeting writes and whitelisted approval/Odoo
  * capabilities are direct; `group.request.create` stays on the Task flow because
  * its group reply bridge requires a persisted built-in Agent Task/Run.
@@ -689,6 +881,7 @@ export const DIRECT_HARNESS_CONFIRMATION_CAPABILITY_IDS: ReadonlySet<string> = w
   'procurement.draft.prepare', 'procurement.submit.approved',
 ])
 
+/** Write capabilities that run directly after Harness confirmation or an approved Agent flow. */
 export const DIRECT_WRITE_CAPABILITY_IDS: ReadonlySet<string> = withCanonicalCapabilityIds([
   'platform.schedule.create', 'platform.schedule.update', 'business.schedules.archive', 'business.schedules.cancel',
   'product.create', 'business.products.update', 'business.products.archive',
@@ -707,7 +900,7 @@ export const DIRECT_WRITE_CAPABILITY_IDS: ReadonlySet<string> = withCanonicalCap
 ])
 
 /** Whitelisted capabilities whose workflow approval or human approval is executed
- * inside the Uouo Work Skill / Harness Session, so Harness may invoke them directly
+ * inside the Uouo.work Skill / Harness Session, so Harness may invoke them directly
  * without mimicking the built-in Agent Task confirmation step.
  */
 export const DIRECT_HUMAN_APPROVAL_CAPABILITY_IDS: ReadonlySet<string> = withCanonicalCapabilityIds([
@@ -762,7 +955,7 @@ export const DIRECT_EXECUTABLE_CAPABILITY_IDS: ReadonlySet<string> = withCanonic
 
 /** Parse one first-party capability result into its typed or generic union member.
  * @param capabilityId - registered capability whose output is being parsed.
- * @param payload - untrusted capability output from Uouo Work.
+ * @param payload - untrusted capability output from Uouo.work.
  * @returns validated capability output.
  * @throws UouoAccountError when the output type is unsupported or invalid.
  */
@@ -832,11 +1025,11 @@ export function parseCapabilityResult(capabilityId: string, payload: unknown): U
         throw new UouoAccountError('This capability does not have a supported direct result type.', 'UOUO_CAPABILITY_NOT_IMPLEMENTED')
       }
       const parsed = jsonValueSchema.safeParse(payload)
-      if (!parsed.success) throw new UouoAccountError('Uouo Work returned an invalid capability result.', 'UOUO_RESPONSE_INVALID')
+      if (!parsed.success) throw new UouoAccountError('Uouo.work returned an invalid capability result.', 'UOUO_RESPONSE_INVALID')
       return { capabilityId: capabilityId as UouoDirectWriteCapabilityId, kind: 'capability-result', data: parsed.data }
     }
   }
-  throw new UouoAccountError('Uouo Work returned an invalid capability result.', 'UOUO_RESPONSE_INVALID')
+  throw new UouoAccountError('Uouo.work returned an invalid capability result.', 'UOUO_RESPONSE_INVALID')
 }
 
 /** Validate and normalize the Platform origin used for all requests.
@@ -892,9 +1085,9 @@ export function bearerHeaders(token: string): Record<string, string> {
 export function encodeApiBody(value: object): string {
   let body: string
   try { body = JSON.stringify(value) }
-  catch (error) { throw new UouoAccountError('The Uouo Work request is not JSON serializable.', 'UOUO_REQUEST_INVALID', { cause: error }) }
+  catch (error) { throw new UouoAccountError('The Uouo.work request is not JSON serializable.', 'UOUO_REQUEST_INVALID', { cause: error }) }
   if (Buffer.byteLength(body) > MAX_API_BODY_BYTES) {
-    throw new UouoAccountError('The Uouo Work request exceeds the 8 MiB API limit.', 'UOUO_REQUEST_TOO_LARGE')
+    throw new UouoAccountError('The Uouo.work request exceeds the 8 MiB API limit.', 'UOUO_REQUEST_TOO_LARGE')
   }
   return body
 }
@@ -934,20 +1127,20 @@ interface CallbackErrorCopy {
 /** Translate a Host-side callback failure into user-facing Chinese copy without losing the English detail. */
 function callbackErrorCopy(message: string): CallbackErrorCopy {
   const normalized = message.toLowerCase()
-  if (normalized.includes('no uouo work login is waiting')) {
+  if (normalized.includes('no uouo.work login is waiting')) {
     return { heading: '登录请求已失效', description: '这次登录请求已经结束或超时。请返回 Agent 页面重新登录。' }
   }
   if (normalized.includes('callback is invalid') || normalized.includes('could not be verified')) {
     return { heading: '登录回调无效', description: '登录回调信息校验失败，可能链接已过期。请返回 Agent 页面重新登录。' }
   }
   if (normalized.includes('did not complete this login')) {
-    return { heading: '登录未完成', description: 'Uouo Work 没有完成这次授权。请返回 Agent 页面重新登录。' }
+    return { heading: '登录未完成', description: 'Uouo.work 没有完成这次授权。请返回 Agent 页面重新登录。' }
   }
   if (normalized.includes('could not be completed')) {
     return { heading: '登录未完成', description: '授权信息未能同步到当前应用，可能是网络波动或请求过于频繁。请稍等片刻后返回重试。' }
   }
   if (normalized.includes('could not be started')) {
-    return { heading: '无法开始登录', description: '暂时无法启动 Uouo Work 登录。请返回 Agent 页面稍后重试。' }
+    return { heading: '无法开始登录', description: '暂时无法启动 Uouo.work 登录。请返回 Agent 页面稍后重试。' }
   }
   if (normalized.includes('browser navigation') || normalized.includes('login request is invalid')) {
     return { heading: '请在应用内完成登录', description: '请返回 Agent 页面，通过页面上的登录入口重新登录。' }
@@ -1028,7 +1221,7 @@ export function writeDesktopAuthorizationCallback(response: ServerResponse): voi
   response.end(`<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Uouo Work 登录成功</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Uouo.work 登录成功</title>
 <style nonce="${nonce}">
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; color: #172033; background: #f4f6fa; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -1047,10 +1240,10 @@ p { margin: 0; color: #65738b; }
 <main role="dialog" aria-modal="true" aria-labelledby="handoff-title" aria-describedby="handoff-copy">
 <div class="mark" aria-hidden="true">✓</div>
 <h1 id="handoff-title">登录成功，要打开 Desktop 客户端吗？</h1>
-<p id="handoff-copy">Uouo Work 已完成登录。打开客户端后，将进入你刚才选择的 Agent 运行位置。</p>
+<p id="handoff-copy">Uouo.work 已完成登录。打开客户端后，将进入你刚才选择的 Agent 运行位置。</p>
 <a class="primary" href="dsh://open">打开客户端</a>
 <p class="fallback">如果客户端没有自动显示，请点击上方按钮重新打开。</p>
-<p class="english">Uouo Work sign-in is complete. Open Desktop to continue to your selected Agent Host.</p>
+<p class="english">Uouo.work sign-in is complete. Open Desktop to continue to your selected Agent Host.</p>
 </main>
 <script nonce="${nonce}">history.replaceState(null, '', location.pathname);</script>
 </body>
